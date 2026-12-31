@@ -1,0 +1,43 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Video Appointments</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body{font-family:'DM Sans',sans-serif;background:#faf6f1;padding:25px;color:#292a35}
+        .card{background:white;padding:20px;margin:15px auto;max-width:850px;border:1px solid #eee7e2;border-radius:12px;box-shadow:0 8px 24px rgba(50,37,45,.07)}
+        .btn{display:inline-block;background:#a64f5c;color:white;padding:10px 14px;border-radius:4px;text-decoration:none}
+        .btn:hover{background:#843b49;color:white}
+    </style>
+</head>
+<body>
+<h1>My Video Appointments</h1>
+<p><a href="{{ url_for('video_book') }}">Book another appointment</a></p>
+
+{% for a in appointments %}
+<div class="card">
+    <h3>Appointment #{{ a.id }}</h3>
+    <p><strong>Doctor:</strong> {{ a.doctor_name or "Awaiting assignment" }}</p>
+    <p><strong>Date and time:</strong> {{ a.scheduled_at.replace("T", " ") }}</p>
+    <p><strong>Duration:</strong> {{ a.duration_minutes }} minutes</p>
+    <p><strong>Payment:</strong> {{ a.payment_status|title }}</p>
+    <p><strong>Status:</strong> {{ a.appointment_status|title }}</p>
+    <p><strong>Reason:</strong> {{ a.reason or "Not provided" }}</p>
+
+    {% if a.payment_status == "paid" and a.appointment_status == "confirmed" %}
+        <a class="btn" href="{{ url_for('video_room', appointment_id=a.id) }}">
+            Join Video Consultation
+        </a>
+    {% else %}
+        <p>The video room will be available after payment verification and doctor confirmation.</p>
+    {% endif %}
+</div>
+{% else %}
+<div class="card"><p>You have no appointments yet.</p></div>
+{% endfor %}
+</body>
+</html>

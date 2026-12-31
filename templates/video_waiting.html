@@ -1,0 +1,27 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Consultation Not Available Yet</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body{font-family:'DM Sans',sans-serif;background:#faf6f1;padding:40px;text-align:center;color:#292a35}
+        .card{background:white;padding:30px;max-width:600px;margin:auto;border:1px solid #eee7e2;border-radius:16px;box-shadow:0 18px 50px rgba(50,37,45,.11)}
+        h1{font-family:'Playfair Display',serif;color:#342d3b}
+        a{color:#a64f5c}
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>Consultation Room</h1>
+    <p>This room is only available during the scheduled time window.</p>
+    <p><strong>Start:</strong> {{ start.strftime("%d-%m-%Y %I:%M %p") }}</p>
+    <p><strong>End:</strong> {{ end.strftime("%d-%m-%Y %I:%M %p") }}</p>
+    <p>Please return to your dashboard and join during your appointment.</p>
+    <a href="{{ url_for('patient_video_appointments') if session.get('role') == 'patient' else url_for('doctor_video_appointments') }}">Back to appointments</a>
+</div>
+</body>
+</html>

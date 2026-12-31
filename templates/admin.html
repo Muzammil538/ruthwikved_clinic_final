@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ view|title }} | Ruthwikved Clinic</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% set inline_header = true %}
+{% include '_nav.html' %}
+{% include '_messages.html' %}
+{% macro token() %}<input type="hidden" name="token" value="{{ admin_token }}">{% endmacro %}
+<main class="p-main">
+{% if view == 'doctors' %}
+  <h1>Manage doctors</h1>
+  <form class="p-card" method="post" enctype="multipart/form-data">
+    <h2>{{ 'Edit ' + edit.name if edit else 'Add a new doctor' }}</h2>
+    {{ token() }}<input type="hidden" name="id" value="{{ edit.id if edit }}">
+    <div class="p-grid">
+      {% for key, label, type in [('name','Full name','text'),('email','Login email','email'),('password','New password' if edit else 'Password','password'),('specialization','Specialization','text'),('qualification','Qualification','text'),('experience_years','Years of experience','number'),('consultation_fee','Consultation fee (₹)','number')] %}
+      <label class="p-field"><span class="p-label">{{ label }}</span>
+        <input type="{{ type }}" name="{{ key }}" autocomplete="{{ 'new-password' if key == 'password' else 'off' }}"
+          value="{{ edit[key] if edit and key != 'password' and edit[key] is not none else '' }}"
+          {% if edit and key == 'email' %}readonly{% endif %}
+          {% if key in ('name','email') or (key == 'password' and not edit) %}required{% endif %}></label>
+      {% endfor %}
+      <label class="p-field"><span class="p-label">Profile photo</span><input type="file" name="photo" accept="image/*"></label>
+      <label class="p-field full"><span class="p-label">About the doctor</span><textarea name="bio">{{ edit.bio or '' if edit }}</textarea></label>
+    </div>
+    <button class="p-btn">{{ 'Save changes' if edit else 'Add doctor' }}</button>
+    {% if edit %}<a class="p-btn ghost" href="{{ url_for('manage_doctors') }}">Cancel</a>{% endif %}
+  </form>
+  {% for d in rows %}
+  <section class="p-card">
+    <h2>{{ d.name }} <small>{{ d.email }}, {{ 'Active' if d.status == 'Active' else 'Disabled' }}</small></h2>
+    <form method="post" style="display:flex;gap:10px;flex-wrap:wrap">
+      {{ token() }}<input type="hidden" name="id" value="{{ d.id }}">
+      <a class="p-btn sm" href="{{ url_for('manage_doctors', edit=d.id) }}">Edit</a>
+      {% if d.user_id != session.user_id %}
+      <button class="p-btn ghost sm" name="action" value="{{ 'Inactive' if d.status == 'Active' else 'Active' }}">{{ 'Disable' if d.status == 'Active' else 'Enable' }}</button>
+      <button class="p-btn ghost sm" name="action" value="Removed" onclick="return confirm('Remove this doctor?')">Remove</button>
+      {% endif %}
+    </form>
+  </section>
+  {% endfor %}
+{% else %}
+  <h1>Gallery photos</h1>
+  <form class="p-card" method="post" enctype="multipart/form-data">
+    {{ token() }}
+    <label class="p-field"><span class="p-label">Photo</span><input type="file" name="photo" accept="image/*" required></label>
+    <label class="p-field"><span class="p-label">Caption (optional)</span><input name="caption" maxlength="120"></label>
+    <button class="p-btn">Add photo</button>
+  </form>
+  <div class="p-grid">
+  {% for g in gallery_photos %}
+    <form class="p-card" method="post">{{ token() }}
+      <img src="{{ url_for('static', filename='images/gallery/' + g.filename) }}" alt="{{ g.caption }}" style="width:100%;border-radius:16px">
+      <p>{{ g.caption }}</p>
+      <button class="p-btn ghost sm" name="delete" value="{{ g.id }}">Remove photo</button>
+    </form>
+  {% endfor %}
+  </div>
+{% endif %}
+</main>
+</body>
+</html>

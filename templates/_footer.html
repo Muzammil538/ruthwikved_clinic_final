@@ -1,0 +1,30 @@
+<footer class="footer">
+    <div class="wrap footer-grid">
+        <div>
+            <div class="brand" style="color: white">RUTHWIKVED</div>
+            <p>
+                Integrated Ayurvedic care, online consultations and practical
+                lifestyle education with personalised attention.
+            </p>
+        </div>
+        <div>
+            <strong>Explore</strong>
+            <p>
+                <a href="{{ url_for('doctors') }}">Our Doctors</a><br>
+                <a href="{{ url_for('health_blog') }}">Health Blog</a><br>
+                <a href="{{ url_for('plans') }}">Consultation &amp; AyurAura Knowledge Hub</a>
+            </p>
+        </div>
+        <div>
+            <strong>Medical information</strong>
+            <p>
+                Website information is educational and does not replace an
+                individual clinical consultation. For urgent symptoms, seek
+                appropriate emergency care.
+            </p>
+        </div>
+    </div>
+</footer>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/fx.css') }}">
+<script src="{{ url_for('static', filename='js/fx.js') }}"></script>

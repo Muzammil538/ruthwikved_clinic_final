@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Delete and restore | Ruthwikved Clinic</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<style>.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #ddd5;overflow-wrap:anywhere}.row .btn{flex:none}</style></head>
+<body>
+{% set inline_header = true %}
+{% include '_nav.html' %}
+{% include '_messages.html' %}
+<main class="p-main"><h1>Delete and restore</h1>
+<section class="p-card"><h2>Recently deleted</h2>
+{% for t in gone %}<form method="post" class="row"><span>{{ t.label }}<br><small>Deleted {{ t.at }}</small></span><input type="hidden" name="token" value="{{ admin_token }}"><button class="btn" name="restore" value="{{ t.id }}">Restore</button></form>
+{% else %}<p>Nothing has been deleted.</p>{% endfor %}</section>
+{% for kind, title, rows in groups %}<section class="p-card"><h2>{{ title }}</h2>
+{% for r in rows %}<form method="post" class="row" onsubmit="return confirm('Delete this item?')"><span>{{ r.label }}</span><input type="hidden" name="token" value="{{ admin_token }}"><input type="hidden" name="kind" value="{{ kind }}"><input type="hidden" name="ref" value="{{ r.ref }}"><button class="btn">Delete</button></form>
+{% else %}<p>Nothing here.</p>{% endfor %}</section>{% endfor %}
+</main></body></html>

@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Book Consultation | Ruthwikved Clinic</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --green: #a64f5c;
+            --green-dark: #342d3b;
+            --green-light: #f5e8e7;
+            --gold: #a64f5c;
+            --text: #292a35;
+            --muted: #70717a;
+            --border: #eee7e2;
+            --background: #faf6f1;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: "DM Sans", sans-serif;
+        }
+
+        h1, h2, h3 {
+            color: var(--green-dark);
+            font-family: "Playfair Display", serif;
+        }
+
+        .page {
+            padding: 40px 16px 60px;
+        }
+
+        .booking-wrap {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .form-card {
+            padding: 36px;
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            background: #fff;
+            box-shadow: 0 18px 50px rgba(50, 37, 45, .08);
+        }
+
+        .eyebrow {
+            color: var(--gold);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .page-title {
+            margin: 10px 0;
+            font-size: clamp(28px, 4vw, 39px);
+        }
+
+        .muted {
+            color: var(--muted);
+            line-height: 1.8;
+        }
+
+        .intro {
+            margin-bottom: 28px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        .field label {
+            color: var(--green-dark);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .field input:not([type="checkbox"]):not([type="file"]),
+        .field select,
+        .field textarea {
+            width: 100%;
+            min-height: 47px;
+            padding: 12px 14px;
+            border: 1px solid #e5d8d5;
+            border-radius: 10px;
+            outline: none;
+            background: #fcfdfb;
+            color: var(--text);
+            font: inherit;
+            font-size: 14px;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .field textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(166, 79, 92, .12);
+        }
+
+        .field input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px dashed #dfcfca;
+            border-radius: 10px;
+            background: #fffdfc;
+            font: inherit;
+            font-size: 13px;
+        }
+
+        .note {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .consultation-options {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 8px;
+        }
+
+        .consultation-option {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            background: #fcf8f6;
+            cursor: pointer;
+            transition: border-color .2s, background .2s,
+                        box-shadow .2s;
+        }
+
+        .consultation-option:has(input:checked) {
+            border-color: var(--green);
+            background: var(--green-light);
+            box-shadow: 0 0 0 2px rgba(166, 79, 92, .08);
+        }
+
+        .option-top {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .option-top input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--green);
+            flex-shrink: 0;
+        }
+
+        .option-title {
+            color: var(--green-dark);
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .option-description {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .option-price {
+            margin-top: auto;
+            color: var(--green);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .info-card {
+            padding: 22px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: #f7efeb;
+        }
+
+        .info-card strong {
+            color: var(--green-dark);
+        }
+
+        .info-card p {
+            margin: 9px 0 16px;
+            font-size: 13px;
+        }
+
+        .consent-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            color: #4a4952;
+            font-size: 13px;
+            font-weight: 500 !important;
+            line-height: 1.7;
+            cursor: pointer;
+        }
+
+        .consent-label input {
+            width: 17px;
+            height: 17px;
+            margin-top: 3px;
+            accent-color: var(--green);
+            flex-shrink: 0;
+        }
+
+        .submit-btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 49px;
+            margin-top: 24px;
+            padding: 13px 24px;
+            border: 0;
+            border-radius: 10px;
+            background: var(--green);
+            color: #fff;
+            font: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background .2s, transform .2s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-1px);
+            background: var(--green-dark);
+        }
+
+        .medical-note {
+            margin-top: 22px;
+            padding: 14px 16px;
+            border-left: 4px solid var(--gold);
+            border-radius: 5px;
+            background: #fffaf1;
+            color: #6c5d45;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 650px) {
+            .page {
+                padding: 22px 12px 40px;
+            }
+
+            .form-card {
+                padding: 23px 17px;
+                border-radius: 16px;
+            }
+
+            .form-grid,
+            .consultation-options {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+
+            .field.full {
+                grid-column: auto;
+            }
+
+            .submit-btn {
+                width: 100%;
+            }
+        }
+    
+        .consultation-option input[type="radio"] { width: 20px !important; height: 20px; padding: 0; margin: 0; flex: none; }
+        .consultation-option .option-title { flex: 1; min-width: 0; }
+    </style>
+</head>
+
+<body>
+
+{% include '_nav.html' %}
+{% include '_messages.html' %}
+
+<main class="page">
+    <div class="booking-wrap">
+
+        <div class="form-card">
+
+            <div class="eyebrow">Ruthwikved Clinic · Patient Portal</div>
+
+            <h1 class="page-title">Book a Consultation</h1>
+
+            <p class="muted intro">
+                Tell us about your health and choose how you would like
+                to consult our clinic. Your request will be reviewed by
+                the clinic before confirmation.
+            </p>
+
+            <form method="post"
+                  enctype="multipart/form-data">
+
+                <div class="form-grid">
+
+                    <div class="field full">
+                        <label>Choose Consultation Type *</label>
+
+                        <div class="consultation-options">
+
+                            <label class="consultation-option">
+                                <span class="option-top">
+                                    <input
+                                        type="radio"
+                                        name="appointment_type"
+                                        value="Online Video Consultation"
+                                        required>
+                                    <span class="option-title">
+                                        Online Video Consultation
+                                    </span>
+                                </span>
+
+                                <p class="option-description">
+                                    Consult your Ayurvedic doctor remotely
+                                    from home using an online video meeting.
+                                </p>
+
+                                <span class="option-price">
+                                    <span id="video-fee">Select a doctor to see the fee</span>
+                                </span>
+                            </label>
+
+                            <label class="consultation-option">
+                                <span class="option-top">
+                                    <input
+                                        type="radio"
+                                        name="appointment_type"
+                                        value="In-Person Consultation"
+                                        required>
+                                    <span class="option-title">
+                                        In-Person Consultation
+                                    </span>
+                                </span>
+
+                                <p class="option-description">
+                                    Request a clinic visit for an in-person
+                                    consultation at your scheduled time.
+                                </p>
+
+                                <span class="option-price">
+                                    Consultation fee: ₹1,999
+                                </span>
+                            </label>
+
+                        </div>
+
+<span class="note">
+                             Select one consultation type. Your choice will
+                             be saved with your appointment request.
+                         </span>
+                    </div>
+
+                    <div class="field full">
+                        <label for="doctor_id">Select Doctor *</label>
+
+                        <select
+                            id="doctor_id"
+                            name="doctor_id"
+                            required>
+                            <option value="">-- Select a Doctor --</option>
+                            {% if doctors %}
+                                {% for doctor in doctors %}
+                                    <option value="{{ doctor.user_id }}"
+                                            data-fee="{{ doctor.consultation_fee }}"
+                                            {{ 'selected' if selected_doctor_id|string == doctor.user_id|string else '' }}>
+                                        {{ doctor.name }} ({{ doctor.specialization or 'Ayurvedic Practitioner' }}) - ₹{{ doctor.consultation_fee }}
+                                    </option>
+                                {% endfor %}
+                            {% endif %}
+                        </select>
+
+                        <span class="note">
+                            Choose a practitioner. The selected profile's fee is used for online visits; clinic visits are ₹1,999.
+                        </span>
+                    </div>
+
+                    <div class="field">
+                        <label for="appointment_date">
+                            Preferred Date *
+                        </label>
+
+                        <input
+                            type="date"
+                            id="appointment_date"
+                            name="appointment_date"
+                            min="{{ min_date }}"
+                            required>
+                    </div>
+
+                    <div class="field">
+                        <label for="time_slot">Preferred Time *</label>
+
+                        <select id="time_slot"
+                                name="time_slot"
+                                required>
+                            <option value="">Choose a time</option>
+                            <option value="09:00">09:00 AM</option>
+                            <option value="11:00">11:00 AM</option>
+                            <option value="14:00">02:00 PM</option>
+                            <option value="16:00">04:00 PM</option>
+                        </select>
+                    </div>
+
+                    <div class="field full">
+                        <label for="complaints">
+                            Present Complaints / Symptoms *
+                        </label>
+
+                        <textarea
+                            id="complaints"
+                            name="complaints"
+                            required
+                            placeholder="Describe your symptoms, when they started, and how they affect you."></textarea>
+                    </div>
+
+                    <div class="field">
+                        <label for="past_history">
+                            Past History of Illness
+                        </label>
+
+                        <textarea
+                            id="past_history"
+                            name="past_history"
+                            placeholder="Past diagnoses, surgeries or relevant history"></textarea>
+                    </div>
+
+                    <div class="field">
+                        <label for="current_drugs">
+                            Current Drugs / Medicines
+                        </label>
+
+                        <textarea
+                            id="current_drugs"
+                            name="current_drugs"
+                            placeholder="Name, dose and frequency if known"></textarea>
+                    </div>
+
+                    <div class="field">
+                        <label for="drug_allergies">Drug Allergies</label>
+
+                        <textarea
+                            id="drug_allergies"
+                            name="drug_allergies"
+                            placeholder="List known allergies or write 'none known'"></textarea>
+                    </div>
+
+                    <div class="field">
+                        <label for="associated_complaints">
+                            Associated Complaints
+                        </label>
+
+                        <textarea
+                            id="associated_complaints"
+                            name="associated_complaints"
+                            placeholder="Other symptoms you are experiencing"></textarea>
+                    </div>
+
+                    <div class="field">
+                        <label for="appetite">Appetite</label>
+
+                        <select id="appetite" name="appetite">
+                            <option value="">Select</option>
+                            <option>Normal</option>
+                            <option>Reduced</option>
+                            <option>Increased</option>
+                            <option>Variable</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="sleep">Sleep</label>
+
+                        <select id="sleep" name="sleep">
+                            <option value="">Select</option>
+                            <option>Good</option>
+                            <option>Difficulty falling asleep</option>
+                            <option>Frequent waking</option>
+                            <option>Other / variable</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="constipation">
+                            Constipation / Bowel Pattern
+                        </label>
+
+                        <select id="constipation" name="constipation">
+                            <option value="">Select</option>
+                            <option>No constipation</option>
+                            <option>Constipation</option>
+                            <option>Loose stools</option>
+                            <option>Variable</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="reports">Upload Latest Reports</label>
+
+                        <input
+                            type="file"
+                            id="reports"
+                            name="reports"
+                            accept=".pdf,.png,.jpg,.jpeg,.webp"
+                            multiple>
+
+                        <span class="note">
+                            PDF or image files. Maximum total request size
+                            should be enforced by the server. Upload only
+                            relevant documents.
+                        </span>
+                    </div>
+
+                    <div class="field full">
+                        <div class="info-card">
+                            <strong>Payment Information</strong>
+
+                            <p class="muted">
+                                This website records your selected service
+                                and marks payment as Pending until the clinic
+                                verifies it. This form does not collect money.
+                                A payment gateway must be integrated to
+                                accept and verify online payments.
+                            </p>
+
+                            <label class="consent-label">
+                                <input type="checkbox" required>
+                                <span>
+                                    I confirm that the information provided
+                                    is accurate and understand that this is
+                                    a consultation request, not emergency care.
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                </div>
+
+                <button class="submit-btn" type="submit">
+                    Submit Consultation Request
+                </button>
+
+            </form>
+
+            <div class="medical-note">
+                For urgent or severe symptoms, seek urgent medical care
+                rather than waiting for an appointment or online response.
+            </div>
+
+        </div>
+    </div>
+</main>
+
+{% include '_footer.html' %}
+
+<script>
+    const doctorSelect = document.getElementById('doctor_id');
+    const videoFee = document.getElementById('video-fee');
+
+    function updatePriceHint() {
+        const selectedOption = doctorSelect.options[doctorSelect.selectedIndex];
+        videoFee.textContent = selectedOption.dataset.fee
+            ? `Video consultation fee: ₹${selectedOption.dataset.fee}`
+            : 'Select a doctor to see the fee';
+    }
+
+    doctorSelect.addEventListener('change', updatePriceHint);
+    updatePriceHint();
+</script>
+
+</body>
+</html>

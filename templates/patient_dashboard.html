@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Patient Dashboard | Ruthwikved Clinic</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --clinic-green: #a64f5c;
+            --clinic-green-dark: #342d3b;
+            --clinic-green-light: #f5e8e7;
+            --clinic-gold: #a64f5c;
+            --clinic-text: #292a35;
+            --clinic-muted: #70717a;
+            --clinic-border: #eee7e2;
+            --clinic-bg: #faf6f1;
+            --clinic-white: #ffffff;
+            --clinic-shadow: 0 18px 50px rgba(50, 37, 45, 0.11);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--clinic-bg);
+            color: var(--clinic-text);
+            font-family: "DM Sans", sans-serif;
+        }
+
+        h1, h2, h3 {
+            color: var(--clinic-green-dark);
+        }
+
+        h1, h2 {
+            font-family: "Playfair Display", serif;
+        }
+
+        a {
+            color: var(--clinic-green);
+        }
+
+        .page {
+            padding: 36px 18px 60px;
+        }
+
+        .wrap.dash-layout {
+            display: grid;
+            grid-template-columns: 245px minmax(0, 1fr);
+            gap: 28px;
+            max-width: 1440px;
+            margin: 0 auto;
+            align-items: start;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 20px;
+            padding: 22px 14px;
+            background: var(--clinic-white);
+            border: 1px solid var(--clinic-border);
+            border-radius: 20px;
+            box-shadow: var(--clinic-shadow);
+        }
+
+        .side-title {
+            margin: 0 10px 18px;
+            color: var(--clinic-green);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .side-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 13px;
+            margin: 5px 0;
+            border-radius: 11px;
+            color: #4a4952;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background .2s ease, color .2s ease,
+                        transform .2s ease;
+        }
+
+        .side-link:hover {
+            background: var(--clinic-green-light);
+            color: var(--clinic-green-dark);
+            transform: translateX(2px);
+        }
+
+        .side-link.active {
+            background: var(--clinic-green);
+            color: white;
+        }
+
+        .dash-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding: 30px;
+            margin-bottom: 22px;
+            border-radius: 22px;
+            color: white;
+            background:
+                radial-gradient(circle at top right,
+                    rgba(166,79,92,.24), transparent 35%),
+                linear-gradient(135deg, #342d3b, #292632);
+            box-shadow: var(--clinic-shadow);
+        }
+
+        .dash-head h1 {
+            margin: 7px 0 12px;
+            color: white;
+            font-size: clamp(28px, 3vw, 40px);
+        }
+
+        .dash-head .muted {
+            color: rgba(255, 255, 255, .76);
+            margin: 6px 0;
+        }
+
+        .eyebrow {
+            color: var(--clinic-gold);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .dash-head .eyebrow {
+            color: #edb9b8;
+        }
+
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            min-height: 42px;
+            padding: 11px 17px;
+            border: 1px solid var(--clinic-green);
+            border-radius: 10px;
+            background: var(--clinic-green);
+            color: white;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background .2s ease, transform .2s ease;
+        }
+
+        .btn:hover {
+            background: var(--clinic-green-dark);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .dash-head .btn {
+            flex-shrink: 0;
+            background: white;
+            color: var(--clinic-green-dark);
+            border-color: white;
+        }
+
+        .dash-head .btn:hover {
+            background: #f5e8e7;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .stat {
+            padding: 22px;
+            border: 1px solid var(--clinic-border);
+            border-radius: 17px;
+            background: white;
+            box-shadow: 0 5px 20px rgba(50, 37, 45, .04);
+        }
+
+        .stat strong {
+            display: block;
+            margin-bottom: 7px;
+            color: var(--clinic-green);
+            font-size: 29px;
+        }
+
+        .stat span {
+            color: var(--clinic-muted);
+            font-size: 13px;
+        }
+
+        .booking-section {
+            margin: 28px 0;
+            padding: 28px;
+            border: 1px solid var(--clinic-border);
+            border-radius: 22px;
+            background: white;
+            box-shadow: var(--clinic-shadow);
+        }
+
+        .section-heading {
+            margin-bottom: 22px;
+        }
+
+        .section-heading h2 {
+            margin: 7px 0;
+            font-size: 27px;
+        }
+
+        .section-heading p {
+            margin-bottom: 0;
+            color: var(--clinic-muted);
+            line-height: 1.7;
+        }
+
+        .booking-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .booking-option {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 24px;
+            border: 1px solid var(--clinic-border);
+            border-radius: 17px;
+            background: #fcf8f6;
+            transition: transform .2s ease, box-shadow .2s ease,
+                        border-color .2s ease;
+        }
+
+        .booking-option:hover {
+            transform: translateY(-3px);
+            border-color: #dcbec0;
+            box-shadow: 0 12px 28px rgba(50, 37, 45, .08);
+        }
+
+        .booking-icon {
+            display: grid;
+            place-items: center;
+            width: 52px;
+            height: 52px;
+            margin-bottom: 15px;
+            border-radius: 15px;
+            background: var(--clinic-green-light);
+            color: var(--clinic-green);
+            font-size: 25px;
+        }
+
+        .booking-option h3 {
+            margin: 0 0 10px;
+            font-size: 19px;
+        }
+
+        .booking-option p {
+            margin: 0 0 18px;
+            color: var(--clinic-muted);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .booking-option .btn {
+            margin-top: auto;
+        }
+
+        .booking-note {
+            margin: 20px 0 0;
+            padding: 13px 15px;
+            border-radius: 10px;
+            background: #f5e8e7;
+            color: #843b49;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .content-section {
+            margin-top: 34px;
+        }
+
+        .content-section > h2 {
+            margin-bottom: 18px;
+            font-size: 27px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--clinic-border);
+            border-radius: 16px;
+            background: white;
+            box-shadow: var(--clinic-shadow);
+        }
+
+        .data-table {
+            width: 100%;
+            min-width: 760px;
+            border-collapse: collapse;
+        }
+
+        .data-table th {
+            padding: 15px;
+            background: #f7efeb;
+            color: var(--clinic-green-dark);
+            font-size: 12px;
+            font-weight: 700;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 17px 15px;
+            border-top: 1px solid #eee7e2;
+            color: #4a4952;
+            font-size: 13px;
+            vertical-align: top;
+            line-height: 1.7;
+        }
+
+        .data-table tbody tr:hover {
+            background: #fcf8f6;
+        }
+
+        .data-table td strong {
+            color: var(--clinic-green-dark);
+        }
+
+        .table-action-links {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 9px;
+            min-width: 140px;
+        }
+
+        .table-action-links .btn {
+            width: 100%;
+            padding: 9px 11px;
+            font-size: 12px;
+        }
+
+        .table-action-links small {
+            max-width: 180px;
+            color: var(--clinic-muted);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 30px;
+            background: #f5e8e7;
+            color: #843b49;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .pill.pending {
+            background: #fff2d9;
+            color: #895e16;
+        }
+
+        .pill.cancelled {
+            background: #fbe9e7;
+            color: #a13c34;
+        }
+
+        .pill.neutral {
+            background: #edf0f3;
+            color: #53616c;
+        }
+
+        .empty {
+            padding: 26px;
+            border: 1px dashed #dfcfca;
+            border-radius: 15px;
+            background: white;
+            color: var(--clinic-muted);
+            line-height: 1.8;
+        }
+
+        .empty a {
+            font-weight: 700;
+        }
+
+        .question-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 17px;
+        }
+
+        .question-card {
+            padding: 22px;
+            border: 1px solid var(--clinic-border);
+            border-radius: 16px;
+            background: white;
+            box-shadow: 0 5px 20px rgba(50, 37, 45, .04);
+            overflow-wrap: anywhere;
+        }
+
+        .question-card h3 {
+            margin: 14px 0 9px;
+        }
+
+        .question-card p {
+            color: #5c6a60;
+            font-size: 14px;
+            line-height: 1.75;
+        }
+
+        .muted {
+            color: var(--clinic-muted);
+        }
+
+        .legal {
+            margin-top: 32px;
+            padding: 15px 17px;
+            border-left: 4px solid var(--clinic-gold);
+            border-radius: 5px;
+            background: #fffaf1;
+            color: #6f6049;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 1000px) {
+            .wrap.dash-layout {
+                grid-template-columns: 210px minmax(0, 1fr);
+                gap: 18px;
+            }
+
+            .dash-head {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .page {
+                padding: 20px 12px 40px;
+            }
+
+            .wrap.dash-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+                padding: 14px;
+            }
+
+            .sidebar .side-link {
+                display: inline-flex;
+                margin: 3px;
+                padding: 10px;
+                font-size: 12px;
+            }
+
+            .dash-head,
+            .booking-section {
+                padding: 22px 18px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .stat {
+                padding: 17px;
+            }
+
+            .stat strong {
+                font-size: 25px;
+            }
+
+            .booking-grid,
+            .question-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-heading h2,
+            .content-section > h2 {
+                font-size: 23px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+{% include '_nav.html' %}
+{% include '_calls.html' %}
+{% include '_messages.html' %}
+
+<main class="page">
+    <div class="wrap dash-layout">
+
+        <aside class="sidebar">
+            <p class="side-title">Patient portal</p>
+
+            <a class="side-link active"
+               href="{{ url_for('patient_dashboard') }}">
+                ▦ Dashboard
+            </a>
+
+            <a class="side-link"
+               href="{{ url_for('book_consultation') }}">
+                ＋ Book consultation
+            </a>
+
+            <a class="side-link"
+               href="{{ url_for('video_book') }}">
+                ▷ Online video consultation
+            </a>
+
+            <a class="side-link"
+               href="{{ url_for('patient_video_appointments') }}">
+                ◷ Video appointments
+            </a>
+
+            <a class="side-link"
+               href="{{ url_for('ask_question') }}">
+                ? Ask a question
+            </a>
+
+            <a class="side-link"
+               href="{{ url_for('plans') }}">
+                ◇ Plans &amp; classes
+            </a>
+
+            <a class="side-link"
+               href="{{ url_for('logout') }}">
+                ↪ Log out
+            </a>
+        </aside>
+
+        <section>
+
+            <header class="dash-head">
+                <div>
+                    <div class="eyebrow">Your health journey</div>
+                    <h1>Hello, {{ current_user_name }}</h1>
+
+                    <p class="muted">
+                        Your Patient ID:
+                        <strong>{{ patient_code }}</strong>
+                    </p>
+
+                    <p class="muted">
+                        Keep your Patient ID for clinic communication and billing.
+                    </p>
+                </div>
+
+                <a class="btn" href="{{ url_for('book_consultation') }}">
+                    + Request consultation
+                </a>
+            </header>
+
+            <div class="stats">
+                <div class="stat">
+                    <strong>{{ appointments|length }}</strong>
+                    <span>Consultation history</span>
+                </div>
+
+                <div class="stat">
+                    <strong>
+                        {{ appointments
+                           |selectattr('payment_status', 'equalto', 'Paid')
+                           |list|length }}
+                    </strong>
+                    <span>Paid bookings</span>
+                </div>
+
+                <div class="stat">
+                    <strong>{{ questions|length }}</strong>
+                    <span>Questions sent</span>
+                </div>
+            </div>
+
+            <section class="booking-section">
+                <div class="section-heading">
+                    <div class="eyebrow">Personalised Ayurvedic care</div>
+                    <h2>Book a Consultation</h2>
+                    <p>
+                        Choose the consultation format that suits your needs.
+                        Your selected format will determine how your appointment
+                        is arranged.
+                    </p>
+                </div>
+
+                <div class="booking-grid">
+
+                    <article class="booking-option">
+                        <div class="booking-icon" aria-hidden="true">▣</div>
+
+                        <h3>Online Video Consultation</h3>
+
+                        <p>
+                            Consult with your Ayurvedic doctor remotely from
+                            home using a video meeting room.
+                        </p>
+
+                        <a class="btn" href="{{ url_for('video_book') }}">
+                            Book Video Consultation
+                        </a>
+                    </article>
+
+                    <article class="booking-option">
+                        <div class="booking-icon" aria-hidden="true">⌂</div>
+
+                        <h3>In-Person Consultation</h3>
+
+                        <p>
+                            Request an appointment to visit the clinic in
+                            person at your scheduled date and time.
+                        </p>
+
+                        <a class="btn" href="{{ url_for('book_consultation') }}">
+                            Book Clinic Visit
+                        </a>
+                    </article>
+
+                </div>
+
+                <p class="booking-note">
+                    Video appointments require clinic confirmation and verified
+                    payment before access is enabled. For in-person
+                    appointments, please attend the clinic at your confirmed
+                    scheduled time.
+                </p>
+            </section>
+
+            <section class="content-section">
+                <h2>Appointment &amp; Bill History</h2>
+
+                {% if appointments %}
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Appointment</th>
+                                <th>Date &amp; Time</th>
+                                <th>Price / Payment</th>
+                                <th>Status &amp; Doctor Notes</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for a in appointments %}
+                            <tr>
+                                <td>
+                                    <strong>{{ a['appointment_type'] }}</strong>
+                                    <br>
+                                    Appointment #{{ a['id'] }}
+                                </td>
+
+                                <td>
+                                    {{ a['appointment_date'] }}
+                                    <br>
+                                    {{ a['time_slot'] }}
+                                </td>
+
+                                <td>
+                                    ₹{{ a['price'] }}
+                                    <br>
+
+                                    {% if a['payment_status'] == 'Paid' %}
+                                        <span class="pill">Paid</span>
+                                    {% elif a['payment_status'] == 'Pending' %}
+                                        <span class="pill pending">Pending</span>
+                                    {% elif a['payment_status'] == 'Refunded' %}
+                                        <span class="pill neutral">Refunded</span>
+                                    {% else %}
+                                        <span class="pill neutral">
+                                            {{ a['payment_status'] }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if a['status'] == 'Cancelled' %}
+                                        <span class="pill cancelled">
+                                            {{ a['status'] }}
+                                        </span>
+                                    {% else %}
+                                        <span class="pill">
+                                            {{ a['status'] }}
+                                        </span>
+                                    {% endif %}
+
+                                    <p>
+                                        {{ a['doctor_notes'] or 'No notes shared yet' }}
+                                    </p>
+
+                                    {% if a['reports'] %}
+                                        {% for file in a['reports'].split('|') if file %}
+                                            <a href="{{ url_for('download_report', filename=file) }}">
+                                                View report
+                                            </a>
+                                            <br>
+                                        {% endfor %}
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <div class="table-action-links">
+
+                                        <a class="btn"
+                                           href="{{ url_for('appointment_bill', appointment_id=a['id']) }}">
+                                            PDF Bill
+                                        </a>
+
+                                        {% if a['appointment_type'] == 'Online Video Consultation'
+                                              and a['status'] == 'Confirmed'
+                                              and a['payment_status'] == 'Paid' %}
+
+                                            <a class="btn"
+                                               href="{{ url_for('appointment_video', appointment_id=a['id']) }}">
+                                                Join Video Consultation
+                                            </a>
+
+                                        {% elif a['appointment_type'] == 'In-Person Consultation' %}
+
+                                            <span class="pill">
+                                                In-Person Appointment
+                                            </span>
+
+                                            <small>
+                                                Please attend your scheduled
+                                                clinic appointment.
+                                            </small>
+
+                                        {% elif a['appointment_type'] == 'Online Video Consultation' %}
+
+                                            <small>
+                                                Video access is available after
+                                                confirmation and verified payment.
+                                            </small>
+
+                                        {% else %}
+
+                                            <small>
+                                                Check your appointment details
+                                                for consultation arrangements.
+                                            </small>
+
+                                        {% endif %}
+
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% else %}
+                <div class="empty">
+                    No consultation requests yet.
+                    <a href="{{ url_for('book_consultation') }}">
+                        Request your first appointment.
+                    </a>
+                </div>
+                {% endif %}
+            </section>
+
+            <section class="content-section">
+                <h2>My Questions</h2>
+
+                {% if questions %}
+                <div class="question-grid">
+                    {% for q in questions %}
+                    <article class="question-card">
+                        <span class="pill">{{ q['status'] }}</span>
+
+                        <h3>{{ q['subject'] }}</h3>
+                        <p>{{ q['question'] }}</p>
+
+                        {% if q['answer'] %}
+                            <strong>Clinic response</strong>
+                            <p>{{ q['answer'] }}</p>
+                        {% else %}
+                            <p class="muted">
+                                Awaiting response from the clinic.
+                            </p>
+                        {% endif %}
+                    </article>
+                    {% endfor %}
+                </div>
+
+                {% else %}
+                <div class="empty">
+                    You have not sent any questions.
+                    <a href="{{ url_for('ask_question') }}">
+                        Ask a question
+                    </a>
+                </div>
+                {% endif %}
+            </section>
+
+            <p class="legal">
+                For urgent or severe symptoms, do not wait for an online
+                response—seek urgent medical care.
+            </p>
+
+        </section>
+    </div>
+</main>
+
+{% include '_footer.html' %}
+
+</body>
+</html>

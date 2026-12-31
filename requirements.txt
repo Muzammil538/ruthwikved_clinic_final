@@ -1,0 +1,9 @@
+flask==2.3.2
+werkzeug==2.3.7
+reportlab==4.0.7
+python-dateutil==2.8.2
+requests==2.31.0
+python-dotenv==1.0.0
+openpyxl
+pillow
+gunicorn==23.0.0; sys_platform != "win32"

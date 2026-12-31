@@ -1,0 +1,774 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Doctor Dashboard | Ruthwikved Clinic</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .dashboard-section {
+            margin-bottom: 30px;
+        }
+
+        .video-management-card {
+            background: linear-gradient(135deg, #e8f4ec, #f8fbf7);
+            border: 1px solid #c9dfce;
+            border-radius: 16px;
+            padding: 22px;
+            margin: 24px 0;
+        }
+
+        .video-management-card h2 {
+            margin-top: 8px;
+        }
+
+        .video-management-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        .video-management-note {
+            color: #53665a;
+            font-size: 14px;
+            margin-top: 16px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        .data-table {
+            width: 100%;
+            min-width: 1050px;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 14px;
+            text-align: left;
+            vertical-align: top;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .data-table th {
+            background: #f4f7f4;
+        }
+
+        .appointment-cell {
+            min-width: 160px;
+        }
+
+        .clinical-cell {
+            min-width: 240px;
+            max-width: 330px;
+            overflow-wrap: anywhere;
+        }
+
+        .report-cell {
+            min-width: 170px;
+        }
+
+        .update-cell {
+            min-width: 220px;
+        }
+
+        .mini-form label {
+            display: block;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        .mini-form select,
+        .mini-form textarea {
+            width: 100%;
+            margin-top: 5px;
+            box-sizing: border-box;
+        }
+
+        .mini-form textarea {
+            min-height: 80px;
+        }
+
+        .stat {
+            min-width: 130px;
+        }
+
+        .section-heading {
+            margin-top: 32px;
+            margin-bottom: 16px;
+        }
+
+        .muted-small {
+            color: #647067;
+            font-size: 13px;
+        }
+
+        .patient-question {
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 768px) {
+            .video-management-card {
+                padding: 16px;
+            }
+
+            .video-management-actions {
+                flex-direction: column;
+            }
+
+            .video-management-actions .btn {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+{% include '_nav.html' %}
+{% include '_calls.html' %}
+{% include '_messages.html' %}
+
+<main class="page">
+    <div class="wrap dash-layout">
+
+        <!-- Doctor sidebar -->
+        <aside class="sidebar">
+            <p class="side-title">Ruthwikved</p>
+
+            <a class="side-link active"
+               href="{{ url_for('doctor_dashboard') }}">
+                ▦ Dashboard
+            </a>
+
+            <a class="side-link" href="#appointments">
+                ♧ Appointments
+            </a>
+
+            <a class="side-link"
+               href="{{ url_for('doctor_video_appointments') }}">
+                ▷ Manage Video Appointments
+            </a>
+
+            <a class="side-link" href="#doctors">
+                ＋ Doctor Accounts
+            </a>
+
+            <a class="side-link" href="#questions">
+                ? Patient Questions
+            </a>
+
+            <a class="side-link" href="{{ url_for('logout') }}">
+                ↪ Log Out
+            </a>
+        </aside>
+
+        <section>
+
+            <!-- Dashboard heading -->
+            <div class="dash-head">
+                <div>
+                    <div class="eyebrow">Doctor Workspace</div>
+
+                    <h1 class="page-title">
+                        Hello, {{ current_user_name }}
+                    </h1>
+
+                    <p class="muted">
+                        Manage appointments, patient records, billing,
+                        online consultations and patient questions.
+                    </p>
+                </div>
+
+                <span class="pill">Doctor Account</span>
+            </div>
+
+            <!-- Statistics -->
+            <div class="stats">
+                <div class="stat">
+                    <strong>{{ patients }}</strong>
+                    <span>Registered Patients</span>
+                </div>
+
+                <div class="stat">
+                    <strong>{{ appointments|length }}</strong>
+                    <span>Appointments in Selected Period</span>
+                </div>
+
+                <div class="stat">
+                    <strong>{{ pending }}</strong>
+                    <span>Open / Confirmed Requests</span>
+                </div>
+            </div>
+
+            <!-- Video consultation management -->
+            <div class="video-management-card">
+                <div class="eyebrow">Online Patient Care</div>
+
+                <h2>Video Consultation Management</h2>
+
+                <p>
+                    Review online appointment requests, check patient
+                    information, confirm consultations and monitor
+                    payment status.
+                </p>
+
+                <div class="video-management-actions">
+                    <a class="btn"
+                       href="{{ url_for('doctor_video_appointments') }}">
+                        Manage Video Appointments
+                    </a>
+
+                    <a class="btn btn-outline"
+                       href="#appointments">
+                        View Appointment History
+                    </a>
+                </div>
+
+                <p class="video-management-note">
+                    Video access must be authorized on the server.
+                    Confirmed appointment status alone is not sufficient:
+                    verify payment, assigned doctor or patient identity,
+                    and the scheduled consultation window.
+                </p>
+            </div>
+
+            <!-- Appointment history -->
+            <h2 id="appointments" class="section-heading">
+                Appointment History
+            </h2>
+
+            <!-- Period filters -->
+            <div class="card" style="margin-bottom:18px">
+                <strong>Filter Appointments</strong>
+
+                <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+
+                    {% for key, label in [
+                        ('day', 'Today'),
+                        ('week', 'This Week'),
+                        ('month', 'This Month'),
+                        ('all', 'All History')
+                    ] %}
+
+                    <a class="btn {{ 'btn-outline' if period != key else '' }}"
+                       href="{{ url_for('doctor_dashboard', period=key) }}">
+                        {{ label }}
+                    </a>
+
+                    {% endfor %}
+
+                </p>
+            </div>
+
+            {% if appointments %}
+
+            <div class="table-wrap">
+                <table class="data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Patient Details</th>
+                            <th>Appointment</th>
+                            <th>Clinical Intake</th>
+                            <th>Reports / Bill / Video</th>
+                            <th>Update Appointment</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    {% for a in appointments %}
+
+                        <tr>
+
+                            <!-- Patient details -->
+                            <td>
+                                <strong>{{ a['patient_name'] }}</strong>
+                                <br><br>
+
+                                <strong>Patient ID:</strong>
+                                {{ a['patient_code'] or ('RWC-P%05d'|format(a['patient_id'])) }}
+
+                                <br>
+
+                                {{ a['patient_email'] }}
+
+                                <br>
+
+                                {{ a['patient_phone'] or 'No phone' }}
+
+                                <p>
+                                    <a href="{{ url_for(
+                                        'patient_record',
+                                        patient_id=a['patient_id']
+                                    ) }}">
+                                        Full Patient Record →
+                                    </a>
+                                </p>
+                            </td>
+
+                            <!-- Appointment details -->
+                            <td class="appointment-cell">
+
+                                <strong>Type:</strong>
+                                {{ a['appointment_type'] }}
+
+                                <br><br>
+
+                                <strong>Date:</strong>
+                                {{ a['appointment_date'] }}
+
+                                <br>
+
+                                <strong>Time:</strong>
+                                {{ a['time_slot'] }}
+
+                                <br><br>
+
+                                <strong>Fee:</strong>
+                                ₹{{ a['price'] }}
+
+                                <br><br>
+
+                                <strong>Status:</strong>
+                                <span class="pill">
+                                    {{ a['status'] }}
+                                </span>
+
+                                <br><br>
+
+                                <strong>Payment:</strong>
+                                <span class="pill">
+                                    {{ a['payment_status'] }}
+                                </span>
+
+                            </td>
+
+                            <!-- Clinical intake -->
+                            <td class="clinical-cell">
+
+                                <strong>Present Complaints</strong>
+                                <br>
+                                {{ a['complaints'] or 'Not provided' }}
+
+                                <br><br>
+
+                                <strong>Past History</strong>
+                                <br>
+                                {{ a['past_history'] or 'Not provided' }}
+
+                                <br><br>
+
+                                <strong>Current Drugs</strong>
+                                <br>
+                                {{ a['current_drugs'] or 'Not provided' }}
+
+                                <br><br>
+
+                                <strong>Drug Allergies</strong>
+                                <br>
+                                {{ a['drug_allergies'] or 'Not provided' }}
+
+                                <br><br>
+
+                                <strong>Associated Complaints</strong>
+                                <br>
+                                {{ a['associated_complaints'] or 'Not provided' }}
+
+                                <br><br>
+
+                                <strong>Appetite / Sleep / Constipation</strong>
+                                <br>
+                                {{ a['appetite'] or '—' }}
+                                /
+                                {{ a['sleep'] or '—' }}
+                                /
+                                {{ a['constipation'] or '—' }}
+
+                            </td>
+
+                            <!-- Reports, bills and video -->
+                            <td class="report-cell">
+
+                                {% if a['reports'] %}
+
+                                    {% for file in a['reports'].split('|') if file %}
+
+                                        <a href="{{ url_for(
+                                            'download_report',
+                                            filename=file
+                                        ) }}">
+                                            Download Report
+                                        </a>
+
+                                        <br><br>
+
+                                    {% endfor %}
+
+                                {% else %}
+
+                                    <span class="muted-small">
+                                        No reports uploaded.
+                                    </span>
+
+                                    <br><br>
+
+                                {% endif %}
+
+                                <a href="{{ url_for(
+                                    'appointment_bill',
+                                    appointment_id=a['id']
+                                ) }}">
+                                    Download PDF Bill
+                                </a>
+
+                                <br><br>
+
+                                {% if a['status'] == 'Confirmed'
+                                      and a['payment_status'] == 'Paid' %}
+
+                                    <a class="btn"
+                                       href="{{ url_for(
+                                           'appointment_video',
+                                           appointment_id=a['id']
+                                       ) }}">
+                                        Open Video Consultation
+                                    </a>
+
+                                {% else %}
+
+                                    <small>
+                                        Video requires a confirmed
+                                        and paid appointment.
+                                    </small>
+
+                                {% endif %}
+
+                            </td>
+
+                            <!-- Update appointment -->
+                            <td class="update-cell">
+
+                                <form class="mini-form"
+                                      method="post"
+                                      action="{{ url_for(
+                                          'update_appointment',
+                                          appointment_id=a['id']
+                                      ) }}">
+
+                                    <label for="status-{{ a['id'] }}">
+                                        Appointment Status
+                                    </label>
+
+                                    <select id="status-{{ a['id'] }}"
+                                            name="status"
+                                            required>
+
+                                        {% for st in [
+                                            'Requested',
+                                            'Confirmed',
+                                            'Completed',
+                                            'Cancelled'
+                                        ] %}
+
+                                        <option value="{{ st }}"
+                                            {{ 'selected' if a['status'] == st else '' }}>
+                                            {{ st }}
+                                        </option>
+
+                                        {% endfor %}
+
+                                    </select>
+
+                                    <label for="payment-{{ a['id'] }}">
+                                        Payment Status
+                                    </label>
+
+                                    <select id="payment-{{ a['id'] }}"
+                                            name="payment_status"
+                                            required>
+
+                                        {% for st in [
+                                            'Pending',
+                                            'Paid',
+                                            'Refunded'
+                                        ] %}
+
+                                        <option value="{{ st }}"
+                                            {{ 'selected' if a['payment_status'] == st else '' }}>
+                                            {{ st }}
+                                        </option>
+
+                                        {% endfor %}
+
+                                    </select>
+
+                                    <label for="doctor-{{ a['id'] }}">
+                                        Assign Doctor
+                                    </label>
+
+                                    <select id="doctor-{{ a['id'] }}"
+                                            name="doctor_id"
+                                            required>
+
+                                        <option value="{{ session['user_id'] }}"
+                                            {{ 'selected' if a['doctor_id'] == session['user_id'] else '' }}>
+                                            Assign to Me
+                                        </option>
+
+                                        {% for d in doctors %}
+
+                                        <option value="{{ d['id'] }}"
+                                            {{ 'selected' if a['doctor_id'] == d['id'] else '' }}>
+                                            {{ d['name'] }}
+                                        </option>
+
+                                        {% endfor %}
+
+                                    </select>
+
+                                    <label for="notes-{{ a['id'] }}">
+                                        Doctor Notes
+                                    </label>
+
+                                    <textarea id="notes-{{ a['id'] }}"
+                                              name="doctor_notes"
+                                              rows="4">{{ a['doctor_notes'] or '' }}</textarea>
+
+                                    <button class="btn"
+                                            type="submit"
+                                            style="margin-top:12px">
+                                        Save Update
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+                </table>
+            </div>
+
+            {% else %}
+
+                <div class="empty">
+                    No appointments found for this period.
+                </div>
+
+            {% endif %}
+
+            <!-- Create doctor accounts -->
+            <h2 id="doctors" class="section-heading">
+                Add a Doctor to the Directory
+            </h2>
+
+            <div class="card">
+
+                <p class="muted">
+                    Add the doctor's login and profile details. The profile
+                    will appear in the public directory and booking form.
+                </p>
+
+                <form method="post"
+                      action="{{ url_for('create_doctor_account') }}"
+                      class="grid2"
+                      enctype="multipart/form-data">
+
+                    <div class="field">
+                        <label for="doctor-name">
+                            Doctor Full Name
+                        </label>
+
+                        <input id="doctor-name"
+                               name="name"
+                               autocomplete="name"
+                               required>
+                    </div>
+
+                    <div class="field">
+                        <label for="doctor-email">
+                            Doctor Email
+                        </label>
+
+                        <input id="doctor-email"
+                               type="email"
+                               name="email"
+                               autocomplete="email"
+                               required>
+                    </div>
+
+                    <div class="field">
+                        <label for="doctor-password">
+                            Temporary Password (minimum 10 characters)
+                        </label>
+
+                        <input id="doctor-password"
+                               type="password"
+                               name="password"
+                               minlength="10"
+                               autocomplete="new-password"
+                               required>
+                    </div>
+
+                    <div class="field">
+                        <label for="doctor-specialization">Specialization</label>
+                        <input id="doctor-specialization"
+                               name="specialization"
+                               maxlength="120"
+                               placeholder="Ayurvedic Practitioner">
+                    </div>
+
+                    <div class="field">
+                        <label for="doctor-qualification">Qualification</label>
+                        <input id="doctor-qualification"
+                               name="qualification"
+                               maxlength="120"
+                               placeholder="Add verified credentials">
+                    </div>
+
+                    <div class="field">
+                        <label for="doctor-experience">Years of Experience</label>
+                        <input id="doctor-experience"
+                               type="number"
+                               name="experience_years"
+                               min="0"
+                               max="80">
+                    </div>
+
+                    <div class="field">
+                        <label for="doctor-fee">Video Consultation Fee (INR)</label>
+                        <input id="doctor-fee"
+                               type="number"
+                               name="consultation_fee"
+                               min="0"
+                               max="100000"
+                               value="499"
+                               required>
+                    </div>
+
+                    <div class="field full">
+                        <label for="doctor-bio">Profile Biography</label>
+                        <textarea id="doctor-bio"
+                                  name="bio"
+                                  maxlength="1200"
+                                  rows="4"
+                                  placeholder="Add an approved professional biography"></textarea>
+                    </div>
+
+                    <div class="field full">
+                        <label for="doctor-image">Profile Photo</label>
+                        <input id="doctor-image"
+                               type="file"
+                               name="profile_image"
+                               accept=".png,.jpg,.jpeg,.webp">
+                    </div>
+
+                    <div class="field full">
+                        <button class="btn" type="submit">
+                            Add Doctor Profile
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+
+            <!-- Patient questions -->
+            <h2 id="questions" class="section-heading">
+                Patient Questions
+            </h2>
+
+            {% if questions %}
+
+                <div class="grid2">
+
+                    {% for q in questions %}
+
+                        <article class="card patient-question">
+
+                            <span class="pill">
+                                {{ q['status'] }}
+                            </span>
+
+                            <h3>{{ q['subject'] }}</h3>
+
+                            <p>
+                                <strong>From:</strong>
+                                {{ q['patient_name'] }}
+                            </p>
+
+                            <p>
+                                {{ q['question'] }}
+                            </p>
+
+                            <form method="post"
+                                  action="{{ url_for(
+                                      'answer_question',
+                                      question_id=q['id']
+                                  ) }}">
+
+                                <div class="field">
+                                    <label for="answer-{{ q['id'] }}">
+                                        Clinic Response
+                                    </label>
+
+                                    <textarea id="answer-{{ q['id'] }}"
+                                              name="answer"
+                                              rows="4"
+                                              required>{{ q['answer'] or '' }}</textarea>
+                                </div>
+
+                                <button class="btn"
+                                        style="margin-top:10px"
+                                        type="submit">
+                                    Save Response
+                                </button>
+
+                            </form>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty">
+                    No patient questions yet.
+                </div>
+
+            {% endif %}
+
+            <!-- Security note -->
+            <p class="legal">
+                Ruthwikved Clinic uses Jitsi Meet for video consultations.
+                Protect patient information and clinical records. Enforce
+                doctor authorization, patient identity verification,
+                appointment timing and payment validation on the server.
+                Use HTTPS and appropriate patient-data safeguards.
+            </p>
+
+        </section>
+
+    </div>
+</main>
+
+{% include '_footer.html' %}
+
+</body>
+</html>

@@ -1,0 +1,38 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Book Video Consultation | Ruthwikved Clinic</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body{font-family:'DM Sans',sans-serif;background:#faf6f1;margin:0;color:#292a35}
+        .card{max-width:620px;margin:45px auto;background:white;padding:30px;border:1px solid #eee7e2;border-radius:18px;box-shadow:0 18px 50px rgba(50,37,45,.11)}
+        label{display:block;margin:18px 0 7px;font-weight:bold}
+        input,textarea{box-sizing:border-box;width:100%;padding:12px;border:1px solid #e5d8d5;border-radius:8px;font:inherit}
+        input:focus,textarea:focus{outline:2px solid rgba(166,79,92,.2);border-color:#a64f5c}
+        button{margin-top:22px;padding:13px 20px;background:#a64f5c;color:white;border:0;border-radius:4px;cursor:pointer;font:600 14px 'DM Sans',sans-serif}
+        button:hover{background:#843b49}
+        a{color:#a64f5c}
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>Online Video Consultation</h1>
+    <p>Book a 30-minute appointment with Ruthwikved Clinic.</p>
+    <p><strong>Consultation fee: ₹499</strong></p>
+    <form method="POST">
+        <label for="scheduled_at">Preferred date and time</label>
+        <input type="datetime-local" id="scheduled_at" name="scheduled_at" required>
+
+        <label for="reason">Present complaints / reason for consultation</label>
+        <textarea id="reason" name="reason" rows="5" maxlength="3000"
+                  placeholder="Briefly describe your concerns"></textarea>
+
+        <button type="submit">Request Appointment</button>
+    </form>
+    <p><a href="{{ url_for('patient_video_appointments') }}">View my appointments</a></p>
+</div>
+</body>
+</html>

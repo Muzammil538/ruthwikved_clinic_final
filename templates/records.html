@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Records | Ruthwikved Clinic</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"></head>
+<body>
+{% set inline_header = true %}
+{% include '_nav.html' %}
+<main class="p-main">
+{% if view == 'recordings' %}<h1>Recordings</h1>{% include '_recordings.html' %}
+{% else %}<h1>Records</h1>
+  <section class="p-card"><h2>Logins</h2>{% for l in logins %}<p>{{ l.name }} ({{ l.role }}), {{ l.at }}</p>{% else %}<p>No logins recorded yet.</p>{% endfor %}</section>
+  <section class="p-card"><h2>Patient reports</h2>{% for f in reports %}<p>{{ f.name }}: {{ f.filename }}, {{ f.created_at }}</p>{% else %}<p>No reports uploaded yet.</p>{% endfor %}</section>
+{% endif %}
+</main></body></html>

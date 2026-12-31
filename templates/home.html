@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description"
+          content="Personalised Ayurvedic consultations, practical health education and thoughtful care at Ruthwikved Clinic.">
+    <title>Ruthwikved Clinic | Ayurvedic Care, Centered on You</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/home.css') }}">
+</head>
+<body class="home-page">
+    {% include '_splash.html' %}
+    <div class="topline">
+        <div class="wrap topline-inner">
+            <span>Thoughtful Ayurvedic care, centered on you</span>
+            <span>Online and in-person consultations</span>
+        </div>
+    </div>
+
+    {% include '_nav.html' %}
+    {% include '_messages.html' %}
+
+    <main>
+        <section class="home-hero ayur-hero">
+            <div class="wrap hero-layout">
+                <div class="hero-copy">
+                    <p class="eyebrow"><span class="eyebrow-mark"></span> RUTHWIKVED CLINIC</p>
+                    <h1>Ayurveda holistic  <em>traditional medicine.</em></h1>
+                    <p class="hero-description">
+                        Begin with a conversation. Our Ayurvedic consultations
+                        bring your health history, everyday routines and
+                        questions into a thoughtful, individual care plan.
+                    </p>
+                    <div class="actions hero-actions">
+                        {% if current_role == 'patient' %}
+                        <a class="btn home-btn" href="{{ url_for('book_consultation') }}">
+                            Book a consultation <span aria-hidden="true">→</span>
+                        </a>
+                        {% else %}
+                        <a class="btn home-btn" href="{{ url_for('register') }}">
+                            Get started <span aria-hidden="true">→</span>
+                        </a>
+                        {% endif %}
+                        <a class="btn home-btn home-btn-outline"
+                           href="{{ url_for('doctors') }}">Meet our practitioners</a>
+                    </div>
+
+                    <div class="hero-proof" aria-label="Clinic highlights">
+                        <div>
+                            <strong>Yoga</strong>
+                            <span>diploma-guided practice</span>
+                        </div>
+                        <div>
+                            <strong>B.A.M.S.</strong>
+                            <span>Ayurvedic practitioner</span>
+                        </div>
+                        <div>
+                            <strong>Nutrition</strong>
+                            <span>diet guidance for you</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ayur" aria-label="The Ayurvedic preparation process"><div class="ayur-stage"><span class="ring" aria-hidden="true"></span><svg class="scene" viewBox="0 0 300 300" aria-hidden="true"><path class="lf" style="--x:-90px;--y:-80px;--r:-40deg;--i:0" d="M150 150c0-30 22-44 46-44 0 28-18 46-46 44z"/><path class="lf" style="--x:60px;--y:-100px;--r:30deg;--i:1" d="M150 150c0-30 22-44 46-44 0 28-18 46-46 44z"/><path class="lf" style="--x:-20px;--y:-130px;--r:90deg;--i:2" d="M150 150c0-30 22-44 46-44 0 28-18 46-46 44z"/><path class="lf" style="--x:90px;--y:-40px;--r:150deg;--i:3" d="M150 150c0-30 22-44 46-44 0 28-18 46-46 44z"/><path class="lf" style="--x:-110px;--y:-20px;--r:200deg;--i:4" d="M150 150c0-30 22-44 46-44 0 28-18 46-46 44z"/><path fill="#8a6a52" d="M75 175h150c-4 45-35 70-75 70s-71-25-75-70z"/><ellipse cx="150" cy="175" rx="75" ry="15" fill="#5f4636"/></svg><svg class="scene" viewBox="0 0 300 300" aria-hidden="true"><path fill="#8a6a52" d="M75 175h150c-4 45-35 70-75 70s-71-25-75-70z"/><ellipse cx="150" cy="175" rx="75" ry="15" fill="#5f4636"/><ellipse cx="150" cy="176" rx="55" ry="8" fill="#6f9a4b"/><path class="pestle" stroke="#c9ab8a" stroke-width="24" stroke-linecap="round" d="M150 172 205 70"/></svg><svg class="scene" viewBox="0 0 300 300" aria-hidden="true"><g fill="none" stroke="#b9a7a0" stroke-width="6" stroke-linecap="round"><path class="steam" d="M120 120q-15-20 0-40t0-40"/><path class="steam" d="M150 120q15-20 0-40t0-40"/><path class="steam" d="M180 120q-15-20 0-40t0-40"/></g><path fill="#a9623f" d="M80 140h140q18 100-70 100T80 140z"/><ellipse cx="150" cy="140" rx="70" ry="13" fill="#c98a3c"/><path class="flame" fill="#f0902f" d="M150 240q35 30 0 50-35-20 0-50z"/></svg><svg class="scene" viewBox="0 0 300 300" aria-hidden="true"><path class="beat" fill="#a64f5c" d="M150 235C40 160 75 80 120 85q22 2 30 27 8-25 30-27c45-5 80 75-30 150z"/><path fill="none" stroke="#fff" stroke-width="7" d="M85 150h35l12-28 20 55 14-27h50"/></svg></div><ol><li><strong>Gather herbs</strong><span>Leaves and roots are chosen for your needs.</span></li><li><strong>Grind</strong><span>Herbs are crushed into a fine paste or powder.</span></li><li><strong>Simmer</strong><span>A gentle decoction draws out the herbs.</span></li><li><strong>Personal care</strong><span>Your practitioner guides diet, routine and follow-up.</span></li></ol></div>
+            </div>
+            <a class="scroll-cue" href="#care" aria-label="Scroll to explore our care">
+                <span aria-hidden="true">↓</span>
+            </a>
+        </section>
+
+        <section class="section care-section" id="care">
+            <div class="wrap">
+                <div class="section-heading">
+                    <p class="eyebrow">HOW WE CAN HELP</p>
+                    <h2>Care for every step of your journey</h2>
+                    <p>
+                        From your first conversation to practical learning,
+                        find support that meets you where you are.
+                    </p>
+                </div>
+
+                <div class="care-grid">
+                    <a class="care-card" href="{{ url_for('book_consultation') }}">
+                        <span class="care-icon" aria-hidden="true">01</span>
+                        <span class="care-arrow" aria-hidden="true">↗</span>
+                        <h3>Personal consultation</h3>
+                        <p>Talk through your concerns and health history with a practitioner.</p>
+                        <span class="care-meta">Consultation fees from ₹{{ starting_fee }}</span>
+                        <span class="text-link">Request a visit <span aria-hidden="true">→</span></span>
+                    </a>
+                    <a class="care-card" href="{{ url_for('video_book') }}">
+                        <span class="care-icon" aria-hidden="true">02</span>
+                        <span class="care-arrow" aria-hidden="true">↗</span>
+                        <h3>Online appointments</h3>
+                        <p>Connect with your practitioner through a convenient video consultation.</p>
+                        <span class="text-link">Explore online care <span aria-hidden="true">→</span></span>
+                    </a>
+                    <a class="care-card" href="{{ url_for('health_blog') }}">
+                        <span class="care-icon" aria-hidden="true">03</span>
+                        <span class="care-arrow" aria-hidden="true">↗</span>
+                        <h3>Health education</h3>
+                        <p>Explore practical articles to support informed everyday choices.</p>
+                        <span class="text-link">Read the health blog <span aria-hidden="true">→</span></span>
+                    </a>
+                    <a class="care-card" href="{{ url_for('plans') }}">
+                        <span class="care-icon" aria-hidden="true">04</span>
+                        <span class="care-arrow" aria-hidden="true">↗</span>
+                        <h3>Learning &amp; guidance</h3>
+                        <p>Discover consultation and learning options offered by the clinic.</p>
+                        <span class="text-link">View plans <span aria-hidden="true">→</span></span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section class="approach-section" id="approach">
+            <div class="wrap approach-layout">
+                <div class="approach-art">
+                    <div class="approach-image">
+                        <img src="{{ url_for('static', filename='images/dr-sridevi.jpeg') }}"
+                             alt="Dr. Sridevi Madadi">
+                    </div>
+                    <div class="experience-tag">
+                        <strong>25</strong>
+                        <span>years of<br>experience</span>
+                    </div>
+                    <span class="approach-stamp" aria-hidden="true">R<br>V</span>
+                </div>
+                <div class="approach-copy">
+                    <p class="eyebrow">A MORE PERSONAL KIND OF CARE</p>
+                    <h2>Your story is an important part of the picture.</h2>
+                    <p>
+                        Good care starts by listening. We make room for your
+                        concerns, relevant medical history, current medicines
+                        and day-to-day routines before discussing next steps.
+                    </p>
+                    <ul class="approach-points">
+                        <li><span aria-hidden="true">✓</span> Time to share what matters to you</li>
+                        <li><span aria-hidden="true">✓</span> Guidance shaped around your consultation</li>
+                        <li><span aria-hidden="true">✓</span> Clear educational resources to revisit</li>
+                    </ul>
+                    <a class="text-link" href="{{ url_for('about') }}">
+                        Learn about our approach <span aria-hidden="true">→</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section class="section team-section" id="team">
+            <div class="wrap">
+                <div class="section-heading team-heading">
+                    <p class="eyebrow">MEET YOUR PRACTITIONERS</p>
+                    <h2>Experienced care, with a human touch</h2>
+                    <p>Get to know our Ayurvedic practitioner and yoga wellness services.</p>
+                </div>
+
+                <div class="team-grid">
+                    {% if doctors %}
+                    {% for doctor in doctors %}
+                    <article class="team-card tilt">
+                        <a class="team-photo"
+                           href="{{ url_for('doctor_profile', doctor_id=doctor.id) }}"
+                           aria-label="View {{ doctor.name }}'s profile">
+                            {% if doctor.profile_image %}
+                            <img src="{{ url_for('static', filename='images/' + doctor.profile_image) }}"
+                                 alt="Portrait of {{ doctor.name }}" loading="lazy">
+                            {% else %}
+                            <span class="team-initials" aria-hidden="true">
+                                {{ doctor.name[:1] }}
+                            </span>
+                            {% endif %}
+                        </a>
+                        <div class="team-details">
+                            <p class="eyebrow">{{ doctor.specialization or 'Ayurvedic care' }}</p>
+                            <h3>{{ doctor.name }}</h3>
+                            <p class="team-qualification">
+                                {{ doctor.qualification or 'Practitioner' }}
+                                {% if doctor.experience_years %}
+                                    <span> · {{ doctor.experience_years }} years’ experience</span>
+                                {% endif %}
+                            </p>
+                            {% if doctor_languages(doctor.name) %}<p class="team-qualification">Speaks: {{ doctor_languages(doctor.name) }}</p>{% endif %}
+                            <a class="text-link"
+                               href="{{ url_for('doctor_profile', doctor_id=doctor.id) }}">
+                                View profile <span aria-hidden="true">→</span>
+                            </a>
+                        </div>
+                    </article>
+                    {% endfor %}
+                    {% else %}
+                    <article class="team-card tilt">
+                        <div class="team-photo">
+                            <img src="{{ url_for('static', filename='images/dr-sridevi.jpeg') }}"
+                                 alt="Dr. Sridevi Madadi" loading="lazy">
+                        </div>
+                        <div class="team-details">
+                            <p class="eyebrow">AYURVEDIC &amp; INTEGRATED PRACTITIONER</p>
+                            <h3>Dr. Sridevi Madadi, B.A.M.S.</h3>
+                            <p class="team-qualification">25 years of experience</p>
+                            <a class="text-link" href="{{ url_for('about') }}">
+                                Meet our practitioner <span aria-hidden="true">→</span>
+                            </a>
+                        </div>
+                    </article>
+                    {% endif %}
+
+                    
+                </div>
+
+                <div class="team-action">
+                    <a class="btn home-btn home-btn-outline"
+                       href="{{ url_for('doctors') }}">View all practitioners</a>
+                </div>
+
+                <div class="team-gallery">
+                    <div class="team-gallery-heading">
+                        <p class="eyebrow">MORE FROM OUR CLINIC</p>
+                        <h3>Care team gallery</h3>
+                        <p>
+                            Additional clinic photos, shown without names or
+                            profile links. See our practitioner directory for
+                            currently listed practitioners.
+                        </p>
+                    </div>
+                    <div class="team-gallery-grid">
+                        {% for g in gallery_photos %}
+                        <figure>
+                            <img src="{{ url_for('static', filename='images/gallery/' + g.filename) }}"
+                                 alt="{{ g.caption or 'Ruthwikved Clinic photo' }}" loading="lazy">
+                        </figure>
+                        {% endfor %}
+                        {% for image in [
+                            'images/team/team-member-1.jpeg',
+                            'images/team/team-member-2.jpeg',
+                            'images/team/team-member-4.jpeg'
+                        ] %}
+                        <figure>
+                            <img src="{{ url_for('static', filename=image) }}"
+                                 alt="Ruthwikved Clinic care team photo {{ loop.index }}"
+                                 loading="lazy">
+                        </figure>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="journey-section">
+            <div class="wrap">
+                <div class="journey-heading">
+                    <p class="eyebrow">A CLEARER WAY TO BEGIN</p>
+                    <h2>Three simple steps to get started</h2>
+                </div>
+                <div class="journey-grid">
+                    <article>
+                        <span>01</span>
+                        <h3>Choose your visit</h3>
+                        <p>Select an online or in-person consultation that works for you.</p>
+                    </article>
+                    <article>
+                        <span>02</span>
+                        <h3>Share your concerns</h3>
+                        <p>Tell us what brings you in and add any relevant health information.</p>
+                    </article>
+                    <article>
+                        <span>03</span>
+                        <h3>Meet your practitioner</h3>
+                        <p>Discuss your needs and the next steps for your care together.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="closing-section">
+            <div class="wrap closing-card">
+                <div>
+                    <p class="eyebrow">YOUR WELLBEING, ONE CONVERSATION AT A TIME</p>
+                    <h2>Ready to take the first step?</h2>
+                    <p>Book a consultation and start a thoughtful conversation about your care.</p>
+                </div>
+                {% if current_role == 'patient' %}
+                <a class="btn closing-btn" href="{{ url_for('book_consultation') }}">
+                    Book a consultation <span aria-hidden="true">→</span>
+                </a>
+                {% else %}
+                <a class="btn closing-btn" href="{{ url_for('register') }}">
+                    Create your account <span aria-hidden="true">→</span>
+                </a>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+
+    <aside class="home-disclaimer">
+        <div class="wrap">
+            Website information is educational and does not replace an individual
+            clinical consultation. For urgent symptoms, seek appropriate emergency care.
+        </div>
+    </aside>
+    {% include '_footer.html' %}
+</body>
+</html>

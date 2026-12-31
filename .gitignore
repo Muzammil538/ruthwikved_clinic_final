@@ -1,0 +1,6 @@
+.env
+clinic.db
+uploads/
+screens/
+__pycache__/
+*.pyc

@@ -1,0 +1,178 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Video Appointments | Ruthwikved Clinic</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .video-page {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .video-card {
+            background: #fff;
+            border: 1px solid #eee7e2;
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 18px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, .05);
+        }
+
+        .video-card h3 {
+            color: #342d3b;
+            margin-top: 0;
+        }
+
+        .video-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin: 18px 0;
+        }
+
+        .video-details p {
+            margin: 0;
+            padding: 12px;
+            background: #faf6f1;
+            border-radius: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .video-button {
+            display: inline-block;
+            background: #a64f5c;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+        .video-button:hover {
+            background: #843b49;
+        }
+
+        .empty-state {
+            padding: 35px;
+            background: #f6f8f5;
+            text-align: center;
+            border-radius: 12px;
+        }
+
+        .status {
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+{% include '_nav.html' %}
+{% include '_messages.html' %}
+
+<main class="video-page">
+    <h1>My Video Appointments</h1>
+    <p>View your online consultation bookings and appointment status.</p>
+
+    <p>
+        <a class="video-button"
+           href="{{ url_for('patient_dashboard') }}">
+            Back to Dashboard
+        </a>
+
+        <a class="video-button"
+           href="{{ url_for('video_book') }}">
+            Book Video Consultation
+        </a>
+    </p>
+
+    {% if appointments %}
+        {% for appointment in appointments %}
+            <section class="video-card">
+                <h3>Appointment #{{ appointment.id }}</h3>
+
+                <div class="video-details">
+                    <p>
+                        <strong>Doctor:</strong><br>
+                        {{ appointment.doctor_name or 'Not assigned yet' }}
+                    </p>
+
+                    <p>
+                        <strong>Date:</strong><br>
+                        {{ appointment.appointment_date }}
+                    </p>
+
+                    <p>
+                        <strong>Time:</strong><br>
+                        {{ appointment.time_slot }}
+                    </p>
+
+                    <p>
+                        <strong>Consultation:</strong><br>
+                        {{ appointment.appointment_type }}
+                    </p>
+
+                    <p>
+                        <strong>Appointment status:</strong><br>
+                        <span class="status">{{ appointment.status }}</span>
+                    </p>
+
+                    <p>
+                        <strong>Payment:</strong><br>
+                        <span class="status">
+                            {{ appointment.payment_status }}
+                        </span>
+                    </p>
+
+                    <p>
+                        <strong>Amount:</strong><br>
+                        ₹{{ appointment.price }}
+                    </p>
+                </div>
+
+                {% if appointment.status == 'Confirmed'
+                      and appointment.payment_status == 'Paid' %}
+
+                    <a class="video-button"
+                       href="{{ url_for(
+                           'appointment_video',
+                           appointment_id=appointment.id
+                       ) }}">
+                        Join Video Consultation
+                    </a>
+
+                {% elif appointment.status == 'Cancelled' %}
+                    <p>This appointment has been cancelled.</p>
+
+                {% elif appointment.status == 'Completed' %}
+                    <p>This appointment has been completed.</p>
+
+                {% else %}
+                    <p>
+                        Your video consultation will be available
+                        after the clinic confirms your appointment
+                        and verifies payment.
+                    </p>
+                {% endif %}
+            </section>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <h2>No Video Appointments Yet</h2>
+            <p>You have not booked an online video consultation.</p>
+
+            <a class="video-button"
+               href="{{ url_for('video_book') }}">
+                Book Your Consultation
+            </a>
+        </div>
+    {% endif %}
+</main>
+
+</body>
+</html>

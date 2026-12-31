@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ {'dashboard': 'Dashboard', 'messages': 'Messages', 'profile': 'Profile'}[view] }} | Ruthwikved Clinic</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% include '_nav.html' %}
+{% include '_messages.html' %}
+
+{# ---------- shared pieces ---------- #}
+{% macro head(title, sub) %}
+<div class="p-head">
+  <div><h1>{{ title }}</h1><p>{{ sub }}</p></div>
+  <a class="p-pill" href="{{ url_for('edit_profile') }}">
+    <span class="p-av">{% if me_card.src %}<img src="{{ me_card.src }}" alt="">{% else %}<svg class="i"><use href="#i-user"/></svg>{% endif %}</span>
+    <span class="p-pill-text"><strong>{{ me_card.name }}</strong><small>{{ me_card.sub }}</small></span>
+  </a>
+</div>
+{% endmacro %}
+
+{% macro meeting(a) %}
+  {% if not a.video %}<span class="p-note">At the clinic</span>
+  {% elif a.join_ready %}
+    {% if a.meet_text %}<a class="p-meet" href="{{ url_for('appointment_video', appointment_id=a.id) }}" target="_blank" rel="noopener" title="{{ a.meet_link }}"><span>{{ a.meet_text }}</span><svg class="i"><use href="#i-ext"/></svg></a>
+    {% else %}<a class="p-meet" href="{{ url_for('appointment_video', appointment_id=a.id) }}"><svg class="i"><use href="#i-video"/></svg><span>Join video call</span></a>{% endif %}
+    {% if not a.open_now and a.appointment_date == today_iso %}<span class="p-sub">Opens {{ a.opens_at }}</span>{% endif %}
+  {% else %}<span class="p-note">{{ a.meeting_note or '-' }}</span>{% endif %}
+{% endmacro %}
+
+{% macro actions(a) %}
+  <button class="p-kebab" type="button" data-menu="m{{ a.id }}" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for {{ a.other }}"><svg class="i"><use href="#i-dots"/></svg></button>
+  <div class="p-menu" id="m{{ a.id }}" role="menu" hidden>
+    {% if role == 'doctor' %}
+      {% if a.status == 'Requested' %}<form method="post" action="{{ url_for('act_on_appointment', aid=a.id, action='accept') }}"><input type="hidden" name="next" value="{{ request.path }}"><button role="menuitem"><svg class="i"><use href="#i-check"/></svg>Accept appointment</button></form>{% endif %}
+      {% if a.payment_status != 'Paid' and a.status != 'Completed' %}<form method="post" action="{{ url_for('act_on_appointment', aid=a.id, action='paid') }}"><input type="hidden" name="next" value="{{ request.path }}"><button role="menuitem"><svg class="i"><use href="#i-check"/></svg>Mark payment received</button></form>{% endif %}
+      {% if a.join_ready and not a.meet_link and meet_auto %}<form method="post" action="{{ url_for('create_meet', aid=a.id) }}"><input type="hidden" name="next" value="{{ request.path }}"><button role="menuitem"><svg class="i"><use href="#i-video"/></svg>Create Meet link</button></form>{% endif %}
+      <a role="menuitem" href="{{ url_for('messages', **{'with': a.other_id}) }}"><svg class="i"><use href="#i-message"/></svg>Message patient</a>
+      <a role="menuitem" href="{{ url_for('patient_record', patient_id=a.other_id) }}"><svg class="i"><use href="#i-file"/></svg>Patient record</a>
+      {% if a.status in ('Requested', 'Confirmed') %}<form method="post" action="{{ url_for('act_on_appointment', aid=a.id, action='decline') }}" onsubmit="return confirm('Decline this appointment?')"><input type="hidden" name="next" value="{{ request.path }}"><button role="menuitem" class="danger"><svg class="i"><use href="#i-x"/></svg>Decline</button></form>{% endif %}
+    {% else %}
+      {% if a.join_ready %}<a role="menuitem" href="{{ url_for('appointment_video', appointment_id=a.id) }}"><svg class="i"><use href="#i-video"/></svg>Join video call</a>{% endif %}
+      <a role="menuitem" href="{{ url_for('messages', **{'with': a.other_id}) }}"><svg class="i"><use href="#i-message"/></svg>Message doctor</a>
+      <a role="menuitem" href="{{ url_for('my_reports') }}"><svg class="i"><use href="#i-upload"/></svg>Upload reports</a>
+      <a role="menuitem" href="{{ url_for('my_appointments') }}"><svg class="i"><use href="#i-calendar"/></svg>All appointments</a>
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{% macro table(rows, show_date) %}
+<div class="p-table-wrap"><table class="p-table">
+  <thead><tr><th>{{ 'Patient' if role == 'doctor' else 'Doctor' }}</th><th>{{ 'Date and time' if show_date else 'Time' }}</th><th>Programme</th><th>Status</th><th>Meeting</th><th>Action</th></tr></thead>
+  <tbody>{% for a in rows %}
+    <tr>
+      <td class="p-first" data-label="{{ 'Patient' if role == 'doctor' else 'Doctor' }}"><div class="p-who"><span class="p-ini" aria-hidden="true">{{ a.initial }}</span><span><strong>{{ a.other }}</strong>{% if role == 'doctor' %}<small>{{ a.patient_code }}</small>{% endif %}</span></div></td>
+      <td class="p-time" data-label="{{ 'When' if show_date else 'Time' }}">{% if show_date %}<b>{{ a.day_label }}</b>{% endif %}{{ a.time_label }}</td>
+      <td data-label="Programme">{{ a.programme }}</td>
+      <td data-label="Status"><span class="p-pill-s {{ a.status_tone }}">{{ a.status_label }}</span>{% if a.unpaid %}<span class="p-flag">Payment pending</span>{% endif %}</td>
+      <td data-label="Meeting">{{ meeting(a) }}</td>
+      <td data-label="Action">{% if role == 'doctor' and a.status == 'Confirmed' %}<form method="post" action="{{ url_for('act_on_appointment', aid=a.id, action='complete') }}" onsubmit="return confirm('Mark this appointment as completed?')"><input type="hidden" name="next" value="{{ request.path }}"><button class="p-btn sm">Mark completed</button></form>{% endif %}{{ actions(a) }}</td>
+    </tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endmacro %}
+
+{% macro field(name, label, kind='text', required=False, full=False, help='', attrs='') %}
+<div class="p-field{{ ' full' if full }}{{ ' bad' if errors.get(name) }}">
+  <label for="f-{{ name }}">{{ label }}{% if required %}<em aria-hidden="true">*</em>{% endif %}</label>
+  {% if kind == 'textarea' %}<textarea id="f-{{ name }}" name="{{ name }}" maxlength="1500" {{ attrs|safe }}>{{ form.get(name) or '' }}</textarea>
+  {% else %}<input id="f-{{ name }}" name="{{ name }}" type="{{ kind }}" value="{{ form.get(name) or '' }}" {{ 'required' if required }} {{ attrs|safe }} {% if errors.get(name) %}aria-invalid="true" aria-describedby="e-{{ name }}"{% endif %}>{% endif %}
+  {% if errors.get(name) %}<span class="p-err" id="e-{{ name }}">{{ errors[name] }}</span>{% endif %}
+  {% if help %}<span class="p-help">{{ help }}</span>{% endif %}
+</div>
+{% endmacro %}
+
+<main class="p-main">
+{# =================== DASHBOARD =================== #}
+{% if view == 'dashboard' %}
+  {{ head('Dashboard', 'Welcome back ' ~ me_card.name ~ '!') }}
+  <section class="p-stats" aria-label="Summary">
+    {% for label, n, icon in stats %}
+    <div class="p-stat"><div class="p-stat-top"><span>{{ label }}</span><svg class="i"><use href="#i-{{ icon }}"/></svg></div><b>{{ n }}</b></div>
+    {% endfor %}
+  </section>
+
+  <section class="p-card">
+    <h2>Today's consultations</h2>
+    {% if todays %}{{ table(todays, False) }}
+    {% else %}<div class="p-empty">Nothing scheduled for today.{% if role == 'patient' %}<br><a class="p-btn" href="{{ url_for('book_consultation') }}"><svg class="i"><use href="#i-plus"/></svg>Book a consultation</a>{% endif %}</div>{% endif %}
+  </section>
+
+  {% if later %}
+  <section class="p-card">
+    <h2>Upcoming{% if role == 'doctor' and requests %} <small>{{ requests }} request{{ 's' if requests != 1 }} waiting for your reply</small>{% endif %}</h2>
+    {{ table(later, True) }}
+  </section>
+  {% endif %}
+
+  <section class="p-card">
+    <h2>Pending ({{ pending|length }})</h2>
+    {% if pending %}{{ table(pending, True) }}{% else %}<div class="p-empty">No pending appointments.</div>{% endif %}
+  </section>
+  <section class="p-card">
+    <h2>Completed ({{ done|length }})</h2>
+    {% if done %}{{ table(done, True) }}{% else %}<div class="p-empty">No completed appointments yet.</div>{% endif %}
+  </section>
+  {% if role == 'patient' %}
+  <section class="p-card">
+    <h2>My uploaded reports</h2>
+    {% for f in files %}<p><a href="{{ url_for('download_report', filename=f.filename) }}">{{ f.label }}</a> <small>{{ f.date }}</small></p>
+    {% else %}<div class="p-empty">No reports uploaded yet.</div>{% endfor %}
+    <p><a class="p-btn" href="{{ url_for('my_reports') }}">Upload a report</a></p>
+  </section>
+  {% endif %}
+
+{# =================== MESSAGES =================== #}
+{% elif view == 'messages' %}
+  {{ head('Messages', 'Chat with your ' ~ ('patients' if role == 'doctor' else 'doctors') ~ ' about appointments and reports.') }}
+  {% if not cards %}
+  <div class="p-card" style="margin-top:26px"><div class="p-empty">Messages open after your first booking.{% if role == 'patient' %}<br><a class="p-btn" href="{{ url_for('book_consultation') }}"><svg class="i"><use href="#i-plus"/></svg>Book a consultation</a>{% endif %}</div></div>
+  {% else %}
+  <div class="p-chat{{ ' has-thread' if current }}">
+    <nav class="p-chat-list" aria-label="Conversations">
+      <input type="search" id="chat-search" placeholder="Search name, doctor or patient" aria-label="Search people to message" style="width:calc(100% - 24px);margin:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--p-line);background:var(--p-input);color:var(--p-ink);font-size:16px">
+      {% for c in cards %}
+      <a class="p-chat-item{{ ' on' if c.id == other }}" data-kind="{{ c.sub }}" href="{{ url_for('messages', **{'with': c.id}) }}">
+        <span class="p-ini" aria-hidden="true">{{ c.initial }}</span>
+        <span class="p-mid"><strong>{{ c.name }}</strong><span class="p-prev">{{ c.preview }}</span></span>
+        <span class="p-meta">{{ c.time }}{% if c.unread %}<b class="p-count">{{ c.unread }}</b>{% endif %}</span>
+      </a>
+      {% endfor %}
+    </nav>
+    <section class="p-pane" aria-label="Conversation">
+      {% if current %}
+      <div class="p-pane-head">
+        <a class="p-icon-btn p-back" href="{{ url_for('messages') }}" aria-label="Back to conversations"><svg class="i"><use href="#i-back"/></svg></a>
+        <span class="p-ini" aria-hidden="true">{{ current.initial }}</span>
+        <span><strong>{{ current.name }}</strong><small>{{ current.sub }}</small></span>
+      </div>
+      <div id="thread" data-other="{{ other }}" data-last="{{ last_id }}" aria-live="polite">
+        {% for m in thread %}<div class="p-bubble{{ ' mine' if m.mine }}" data-id="{{ m.id }}">{{ m.body }}<small>{{ m.time }}</small></div>
+        {% else %}<p class="p-day-empty">No messages yet. Say hello to {{ current.name }}.</p>{% endfor %}
+      </div>
+      <form class="p-compose" id="compose" method="post" action="{{ url_for('messages', **{'with': other}) }}">
+        <label class="sr" for="body" style="position:absolute;left:-9999px">Message</label>
+        <input id="body" name="body" placeholder="Type a message" required maxlength="2000" autocomplete="off">
+        <button class="p-send" aria-label="Send message"><svg class="i"><use href="#i-send"/></svg></button>
+      </form>
+      <p class="p-err" id="send-note" role="alert" style="padding:0 26px 10px;margin:0"></p>
+      {% else %}
+      <div class="p-pane-empty"><div><svg class="i"><use href="#i-message"/></svg><br>Choose a conversation to start chatting.</div></div>
+      {% endif %}
+    </section>
+  </div>
+  {% endif %}
+
+{# =================== PROFILE =================== #}
+{% else %}
+  {{ head('Profile', 'Manage ' ~ ('doctor' if role == 'doctor' else 'your') ~ ' profile details') }}
+  <form class="p-form" method="post" enctype="multipart/form-data" novalidate>
+    <div class="p-card">
+      {% if errors %}<p class="p-err" role="alert" style="margin:0 0 18px">Some details need attention. Check the fields marked below.</p>{% endif %}
+      <div class="p-field{{ ' bad' if errors.get('photo') }}">
+        <span class="p-label">Profile Image</span>
+        <div class="p-photo">
+          <div class="p-photo-img" id="photo-preview">{% if src %}<img src="{{ src }}" alt="Your current profile photo">{% else %}<span aria-hidden="true">{{ initial }}</span>{% endif %}</div>
+          <input type="file" id="photo-input" name="photo" accept="image/jpeg,image/png,image/webp">
+          <label class="p-btn ghost sm" for="photo-input"><svg class="i"><use href="#i-camera"/></svg>{{ 'Change photo' if src else 'Upload photo' }}</label>
+          <span class="p-help" id="photo-name">JPG, PNG or WEBP, up to 6 MB. It is cropped to a square.</span>
+        </div>
+        <span class="p-err" id="photo-client-error">{{ errors.get('photo', '') }}</span>
+      </div>
+
+      <div class="p-grid">
+        {{ field('name', 'Full Name', required=True, full=True, attrs='maxlength="80" autocomplete="name"') }}
+        <div class="p-field"><label for="f-email">Email</label><input id="f-email" type="email" value="{{ user.email }}" readonly><span class="p-help">Your sign-in email. Contact the clinic to change it.</span></div>
+        {{ field('phone', 'Phone Number', 'tel', required=True, attrs='maxlength="20" autocomplete="tel" inputmode="tel"') }}
+        {{ field('dob', 'Date of Birth', 'date', required=True, attrs='max="' ~ today_iso ~ '" autocomplete="bday"') }}
+        <div class="p-field{{ ' bad' if errors.get('gender') }}"><label for="f-gender">Gender</label>
+          <select id="f-gender" name="gender"><option value="">Prefer not to say</option>{% for g in ['Female', 'Male', 'Other'] %}<option {{ 'selected' if g == form.get('gender') }}>{{ g }}</option>{% endfor %}</select>
+          {% if errors.get('gender') %}<span class="p-err">{{ errors['gender'] }}</span>{% endif %}</div>
+        {{ field('address', 'Address', full=True, attrs='maxlength="300" autocomplete="street-address"') }}
+      </div>
+
+      {% if role == 'doctor' %}
+      <h2 class="p-sec">Professional details</h2>
+      <div class="p-grid">
+        {{ field('specialization', 'Specialization', full=True, attrs='maxlength="120"') }}
+        {{ field('qualification', 'Qualification', attrs='maxlength="160"') }}
+        {{ field('experience_years', 'Years of experience', 'number', attrs='min="0" max="70" inputmode="numeric"') }}
+        {{ field('clinic_address', 'Clinic address', full=True, attrs='maxlength="300"') }}
+        {{ field('bio', 'About you', 'textarea', full=True, help='Shown on your public doctor page.') }}
+      </div>
+
+      <h2 class="p-sec">Video consultations</h2>
+      {% if meet_auto %}<div class="p-auto"><svg class="i"><use href="#i-video"/></svg><span>Google Meet is connected. A new Meet link is created for each video appointment once it is accepted and marked paid, and both of you get the calendar invite by email.</span></div>
+      {% else %}<div class="p-auto off"><svg class="i"><use href="#i-video"/></svg><span>Automatic Google Meet links are not connected yet (see GOOGLE_MEET_SETUP.md). Until then, video calls use your own Meet link below, or the built-in call if you leave it empty.</span></div>{% endif %}
+      <div class="p-grid">{{ field('meet_link', 'Your own Google Meet link (optional)', 'url', full=True, help='Used only when an automatic link is not available.', attrs='placeholder="https://meet.google.com/abc-defg-hij"') }}</div>
+      {% endif %}
+
+      <div class="p-actions">
+        <button class="p-btn" type="submit"><svg class="i"><use href="#i-check"/></svg>Save changes</button>
+        <a class="p-btn ghost" href="{{ url_for(role ~ '_dashboard') }}">Cancel</a>
+        {% if role == 'doctor' %}<a class="p-btn ghost" href="{{ url_for('change_password') }}"><svg class="i"><use href="#i-key"/></svg>Change password</a>{% endif %}
+      </div>
+    </div>
+  </form>
+{% endif %}
+{% if view == 'dashboard' %}{% include '_recordings.html' %}{% endif %}
+{% if view == 'messages' and other %}<p><a class="p-btn ghost sm" href="{{ url_for('download_chat', other=other) }}">Save chat to this device</a></p>{% endif %}
+</main>
+</body>
+</html>

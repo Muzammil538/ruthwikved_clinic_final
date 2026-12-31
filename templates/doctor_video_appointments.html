@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Appointments | Ruthwikved Clinic</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .video-page {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .video-header {
+            background: linear-gradient(135deg, #342d3b, #4a404f);
+            color: white;
+            padding: 28px;
+            border-radius: 18px;
+            margin-bottom: 25px;
+        }
+
+        .video-header h1 {
+            margin: 0 0 10px;
+        }
+
+        .video-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 20px;
+        }
+
+        .video-card {
+            background: white;
+            border: 1px solid #e1e9e2;
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, .06);
+        }
+
+        .video-card h3 {
+            color: #342d3b;
+            margin-top: 0;
+        }
+
+        .video-card p {
+            overflow-wrap: anywhere;
+            line-height: 1.7;
+        }
+
+        .video-status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #f5e8e7;
+            color: #843b49;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .video-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .video-btn {
+            display: inline-block;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            background: #a64f5c;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .video-btn.secondary {
+            background: #f5e8e7;
+            color: #843b49;
+        }
+
+        .empty-state {
+            padding: 35px;
+            background: white;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            .video-page {
+                margin: 15px auto;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    {% include '_nav.html' %}
+    {% include '_messages.html' %}
+
+    <main class="video-page">
+        <section class="video-header">
+            <h1>Video Appointments</h1>
+            <p>Manage online consultations and review patient booking details.</p>
+            <a href="{{ url_for('doctor_dashboard') }}"
+               class="video-btn secondary">
+                Back to Dashboard
+            </a>
+        </section>
+
+        {% if appointments %}
+        <section class="video-list">
+            {% for appointment in appointments %}
+            <article class="video-card">
+                <h3>{{ appointment['patient_name'] }}</h3>
+
+                <p>
+                    <strong>Patient ID:</strong>
+                    {{ appointment['patient_code'] or 'Not assigned' }}
+                </p>
+
+                <p>
+                    <strong>Email:</strong>
+                    {{ appointment['patient_email'] }}
+                </p>
+
+                <p>
+                    <strong>Phone:</strong>
+                    {{ appointment['patient_phone'] or 'Not provided' }}
+                </p>
+
+                <p>
+                    <strong>Consultation:</strong>
+                    {{ appointment['appointment_type'] }}
+                </p>
+
+                <p>
+                    <strong>Date:</strong>
+                    {{ appointment['appointment_date'] }}
+                </p>
+
+                <p>
+                    <strong>Time:</strong>
+                    {{ appointment['time_slot'] }}
+                </p>
+
+                <p>
+                    <strong>Assigned Doctor:</strong>
+                    {{ appointment['doctor_name'] or 'Not assigned' }}
+                </p>
+
+                <p>
+                    <strong>Appointment Status:</strong>
+                    <span class="video-status">
+                        {{ appointment['status'] }}
+                    </span>
+                </p>
+
+                <p>
+                    <strong>Payment:</strong>
+                    {{ appointment['payment_status'] }}
+                </p>
+
+                <p>
+                    <strong>Amount:</strong>
+                    ₹{{ appointment['price'] }}
+                </p>
+
+                <div class="video-actions">
+                    <a class="video-btn"
+                       href="{{ url_for(
+                           'patient_record',
+                           patient_id=appointment['patient_id']
+                       ) }}">
+                        Patient Record
+                    </a>
+
+                    <a class="video-btn secondary"
+                       href="{{ url_for(
+                           'appointment_bill',
+                           appointment_id=appointment['id']
+                       ) }}">
+                        Download Bill
+                    </a>
+
+                    {% if appointment['appointment_type'] == 'Online Video Consultation'
+                       and appointment['status'] == 'Confirmed'
+                       and appointment['payment_status'] == 'Paid'
+                       and appointment['doctor_id'] == session.get('user_id') %}
+                    <a class="video-btn"
+                       href="{{ url_for(
+                           'appointment_video',
+                           appointment_id=appointment['id']
+                       ) }}">
+                        Join Consultation
+                    </a>
+                    {% endif %}
+                </div>
+            </article>
+            {% endfor %}
+        </section>
+        {% else %}
+        <section class="empty-state">
+            <h2>No video appointments found</h2>
+            <p>Online consultation bookings will appear here.</p>
+        </section>
+        {% endif %}
+    </main>
+</body>
+</html>

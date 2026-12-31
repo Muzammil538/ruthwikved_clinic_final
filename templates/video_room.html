@@ -1,0 +1,42 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Live Consultation | Ruthwikved Clinic</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        *{box-sizing:border-box}
+        body{margin:0;font-family:'DM Sans',sans-serif;background:#292632;color:white}
+        header{padding:15px 22px;background:#342d3b;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+        .meeting{height:calc(100vh - 90px);min-height:450px;padding:12px}
+        iframe{height:100%;width:100%;border:0;border-radius:12px;background:#211e27}
+        a{color:white}
+        .note{font-size:13px}
+    </style>
+</head>
+<body>
+<header>
+    <div>
+        <strong>Ruthwikved Clinic</strong>
+        <div class="note">Online consultation with {{ appointment.doctor_name or "your doctor" }}</div>
+    </div>
+    <div>
+        <span class="note">Scheduled end: {{ end.strftime("%I:%M %p") }}</span>
+        <a href="{{ url_for('patient_video_appointments') if session.get('role') == 'patient' else url_for('doctor_video_appointments') }}"> | Exit room</a>
+    </div>
+</header>
+
+<div class="meeting">
+    <iframe
+        src="https://meet.jit.si/{{ room_name }}"
+        title="Ruthwikved Clinic video consultation"
+        allow="camera; microphone; fullscreen; display-capture; autoplay"
+        referrerpolicy="no-referrer"
+        allowfullscreen>
+    </iframe>
+</div>
+</body>
+</html>

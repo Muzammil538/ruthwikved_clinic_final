@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ doctor.name }} | Ruthwikved Clinic</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<style>
+.dp{width:min(1080px,92%);margin:32px auto 56px;display:grid;grid-template-columns:320px minmax(0,1fr);gap:36px;align-items:start}
+.dp-side{display:grid;gap:14px}
+.dp-photo{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top;border-radius:18px;background:#f5e8e7}
+.dp h1{font:700 clamp(28px,4vw,40px)/1.2 'Playfair Display',Georgia,serif;margin:0}
+.dp h2{font:600 22px 'Playfair Display',Georgia,serif;margin:30px 0 8px}
+.dp-role{color:#a64f5c;font-weight:700;margin:6px 0 22px}
+.dp dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+.dp dl div{background:#faf6f1;border:1px solid #eee7e2;border-radius:12px;padding:12px 16px}
+.dp dt{font-size:13px;color:#70717a}.dp dd{margin:2px 0 0;font-weight:600;overflow-wrap:anywhere}
+.dp p{white-space:pre-line}
+@media(max-width:760px){.dp{grid-template-columns:minmax(0,1fr)}.dp-side{max-width:360px;width:100%;margin:auto}.dp dl{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+{% include '_nav.html' %}
+{% include '_messages.html' %}
+{% macro item(label, value) %}{% if value not in (none, '') %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endif %}{% endmacro %}
+<main class="dp">
+  <div class="dp-side">
+    {% if doctor.profile_image %}<img class="dp-photo" src="{{ url_for('static', filename='images/' + doctor.profile_image) }}" alt="Portrait of {{ doctor.name }}">{% endif %}
+    <a class="btn" href="{{ url_for('book_consultation', doctor_id=doctor.user_id) }}">Schedule appointment</a>
+  </div>
+  <div>
+    <h1 class="doctor-name">{{ doctor.name }}</h1>
+    <p class="dp-role">{{ doctor.specialization or 'Clinic practitioner' }}</p>
+    <dl>
+      {{ item('Qualification', doctor.qualification) }}
+      {{ item('Experience', (doctor.experience_years ~ ' years') if doctor.experience_years is not none else '') }}
+      {{ item('Languages', doctor_languages(doctor.name)) }}
+      {{ item('Video consultation', '₹' ~ doctor.consultation_fee) }}
+      {{ item('Phone', doctor.phone) }}
+      {{ item('Gender', extra.gender) }}
+      {{ item('Clinic address', doctor.clinic_address) }}
+      {% if private %}
+        {{ item('Date of birth (only you and admin)', extra.dob) }}
+        {{ item('Home address (only you and admin)', extra.address) }}
+        {{ item('Meet link (only you and admin)', extra.meet_link) }}
+      {% endif %}
+    </dl>
+    {% if doctor.bio %}<h2>About</h2><p>{{ doctor.bio }}</p>{% endif %}
+    {% if current_user_id == doctor.user_id %}<p><a class="btn" href="{{ url_for('edit_profile') }}">Edit profile</a></p>{% endif %}
+  </div>
+</main>
+{% include '_footer.html' %}
+</body>
+</html>

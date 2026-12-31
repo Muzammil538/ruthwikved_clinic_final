@@ -1,0 +1,6 @@
+<section class="p-card"><h2>Call recordings</h2>
+{% for r in recordings %}
+  <p><strong>{{ r.patient if session.role == 'doctor' else r.doctor }}</strong>, {{ r.appointment_date }} at {{ r.time_slot }}</p>
+  <video controls preload="metadata" style="width:100%;max-width:640px;border-radius:14px" src="{{ url_for('recording_file', name=r.filename) }}"></video>
+{% else %}<p>No recordings yet.</p>{% endfor %}
+</section>

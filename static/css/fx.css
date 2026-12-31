@@ -1,0 +1,78 @@
+.tilt{transform-style:preserve-3d;transition:transform .2s ease-out;will-change:transform}
+.doctor-image,.team-photo img,.portrait-frame img{width:100%;height:100%;object-fit:cover;object-position:center top}
+.doctors-grid .doctor-image-container{height:auto;aspect-ratio:4/5}
+.team-gallery-grid img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top}
+.hero-portrait{perspective:900px}
+.leaves3d{position:absolute;inset:0;pointer-events:none;z-index:3;transform-style:preserve-3d}
+.leaves3d i{position:absolute;width:26px;height:26px;border-radius:0 100% 0 100%;background:linear-gradient(135deg,#9bbf6a,#3f6b3a);animation:leaf 9s ease-in-out infinite}
+.leaves3d i:nth-child(1){left:-4%;top:12%}
+.leaves3d i:nth-child(2){right:0;top:6%;animation-delay:-2s;scale:.7}
+.leaves3d i:nth-child(3){left:6%;bottom:22%;animation-delay:-4s;scale:.6}
+.leaves3d i:nth-child(4){right:-3%;bottom:30%;animation-delay:-6s;scale:1.2}
+.leaves3d i:nth-child(5){left:45%;top:-3%;animation-delay:-7s;scale:.8}
+@keyframes leaf{50%{transform:translate3d(10px,-28px,80px) rotateX(180deg) rotateY(120deg)}}
+.role-tabs{display:flex;gap:8px;margin:0 0 18px}
+.role-tabs label{flex:1;cursor:pointer}
+.role-tabs input{position:absolute;opacity:0}
+.role-tabs span{display:block;text-align:center;padding:12px;border:2px solid #a64f5c;border-radius:10px;font-weight:700}
+.role-tabs input:checked+span{background:#a64f5c;color:#fff}
+.role-tabs input:focus-visible+span{outline:3px solid #342d3b}
+@media (prefers-reduced-motion:reduce){.leaves3d i{animation:none}}
+
+.ayur{perspective:900px;text-align:center}
+.ayur-stage{position:relative;width:min(100%,400px);aspect-ratio:1;margin:auto;transform-style:preserve-3d}
+.ayur .ring{position:absolute;inset:62% 4% 4%;border:2px dashed #a64f5c66;border-radius:50%;animation:spin 18s linear infinite}
+.ayur .scene{position:absolute;inset:0;width:100%;height:100%;overflow:visible;opacity:0;transform:rotateY(80deg) scale(.7);transition:.7s;filter:drop-shadow(0 18px 14px #32252d33)}
+.ayur .scene.on{opacity:1;transform:rotateY(var(--turn,0deg))}
+.ayur ol{list-style:none;padding:0;margin:8px 0 0;min-height:76px}
+.ayur li{display:none}.ayur li.on{display:block}
+.ayur li strong{display:block;font-size:22px}
+.lf{fill:#5c8a45;transform-origin:150px 150px;transform:translate(calc(var(--x)*(1 - var(--local,0))),calc(var(--y)*(1 - var(--local,0)) + var(--local,0)*18px)) rotate(var(--r))}
+.pestle{transform-origin:150px 172px;animation:grind 1.6s ease-in-out infinite}
+.steam{stroke-dasharray:40 20;animation:steam 1.8s linear infinite}
+.flame{transform-origin:150px 270px;animation:beat .5s infinite alternate}
+.beat{transform-origin:150px 160px;animation:beat 1s infinite alternate}
+@keyframes spin{from{transform:rotateX(20deg) rotate(0)}to{transform:rotateX(20deg) rotate(360deg)}}
+@keyframes grind{50%{transform:rotate(-55deg)}}
+@keyframes steam{to{stroke-dashoffset:-60}}
+@keyframes beat{to{transform:scale(1.07)}}
+@media (min-width:901px) and (min-height:640px){
+.home-page .ayur-hero{height:320vh;overflow:visible;padding:0}
+.ayur-hero .hero-layout{position:sticky;top:0;height:100vh;overflow:hidden}
+.ayur-hero .scroll-cue{display:none}
+}
+@media (prefers-reduced-motion:reduce){.ayur *{animation:none!important;transition:none!important}}
+
+/* shared professional styling */
+.page{background:#faf6f1;min-height:70vh;padding:40px 0}
+.page h1,.page h2{color:#342d3b;margin:0 0 18px}.page h2{margin-top:32px}
+.page .card{background:#fff;border:1px solid #eee2dc;border-radius:14px;padding:22px;box-shadow:0 8px 24px #32252d12;margin-bottom:18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+.narrow{max-width:560px}
+.page input:not([type=checkbox]):not([type=radio]),.page select,.page textarea{font:inherit;padding:10px 12px;border:1px solid #d8ccc7;border-radius:8px;max-width:100%;background:#fff;color:#292a35}
+.page input[name=title],.page textarea,.page select[name=category]{width:100%}
+.btn{background:#a64f5c;color:#fff;border:0;border-radius:8px;padding:10px 18px;font-weight:600;cursor:pointer}
+.btn.quiet{background:#fff;color:#a64f5c;border:1px solid #a64f5c}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-block;border:1px solid #d8ccc7;border-radius:20px;padding:6px 12px;margin:0 6px 8px 0}
+.badge{float:right;font-size:13px;font-weight:700;padding:3px 10px;border-radius:12px;background:#fdf0d5;color:#77540b}
+.badge.Confirmed{background:#e3f1de;color:#2f5c22}.badge.Cancelled{background:#f8dede;color:#8a2730}
+body.call{margin:0;height:100dvh;display:flex;flex-direction:column;background:#202124;color:#fff;font:15px system-ui,sans-serif}
+.call header{display:flex;justify-content:space-between;gap:12px;padding:14px 20px}
+.call main{flex:1;position:relative;min-height:0}
+.call #remote{width:100%;height:100%;object-fit:contain}
+.call #local{position:absolute;right:16px;bottom:16px;width:min(30%,240px);border-radius:12px;transform:scaleX(-1);background:#000}
+.call footer{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:14px}
+.call footer button,.call footer a{font:inherit;color:#fff;background:#3c4043;border:0;border-radius:24px;padding:11px 18px;cursor:pointer;text-decoration:none}
+.call footer a{background:#d93025}
+
+.calls{width:min(1100px,92%);margin:24px auto;padding:22px;background:#fff;border:1px solid #eee2dc;border-radius:16px;box-shadow:0 10px 30px #32252d14}
+.calls h2{margin:0 0 12px;color:#342d3b}
+.calls article{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 0;border-top:1px solid #eee2dc}
+.calls article span{display:block;color:#70717a}
+.calls a{background:#2f6b3a;color:#fff;padding:12px 22px;border-radius:24px;font-weight:700;text-decoration:none}
+.calls em{color:#77540b;background:#fdf0d5;padding:6px 12px;border-radius:12px;font-style:normal}
+.unavailable{color:#8a2730;background:#f8dede;padding:10px 14px;border-radius:8px;font-weight:600}
+.call footer button.off{background:#d93025}
+.call footer button[hidden]{display:none}
+#peer{color:#fdd663}
